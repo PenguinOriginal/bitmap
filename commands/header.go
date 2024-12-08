@@ -17,7 +17,6 @@ func Header(filePath string) error {
 	}
 	defer file.Close()
 
-	// Buffer to read headers
 	headerBuffer := make([]byte, 54)
 
 	// Read first 54 bytes
