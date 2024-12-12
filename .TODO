@@ -1,0 +1,9 @@
+Add filters
+
+get pixels, read header
+
+read arguments, add handlers for filters
+
+create a new structure for project
+
+error handling
