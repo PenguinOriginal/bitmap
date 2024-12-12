@@ -6,7 +6,8 @@ import (
 )
 
 // ApplyPixelateFilter applies a pixelation effect with a block size of 20.
-func ApplyPixelateFilter(img image.Image, blockSize int) image.Image {
+func ApplyPixelateFilter(img image.Image) image.Image {
+	blockSize := 1
 	bounds := img.Bounds()
 	newImage := image.NewRGBA(bounds)
 

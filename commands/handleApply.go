@@ -54,6 +54,10 @@ func applyFilter(img *image.RGBA, filter string) *image.RGBA {
 		ApplyRedFilter(img)
 	case "--filter=green":
 		ApplyGreenFilter(img)
+	case "--filter=pixelate":
+		ApplyPixelateFilter(img)
+	case "--filter=blur":
+		ApplyBlurFilter(img)
 	default:
 		fmt.Fprintf(os.Stderr, "Invalid filter: %s\n", filter)
 		os.Exit(1)
