@@ -7,7 +7,7 @@ import (
 )
 
 func Header(filePath string) error {
-	if err := validateBMPFile(filePath); err != nil {
+	if err := ValidateBMPFile(filePath); err != nil {
 		return err
 	}
 
