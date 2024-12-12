@@ -11,8 +11,8 @@ func ApplyBlueFilter(img *image.RGBA) *image.RGBA {
 
 	for y := 0; y < height; y++ {
 		for x := 0; x < width; x++ {
-            c := img.At(x, y)
-            _, _, b, a := c.RGBA()
+			c := img.At(x, y)
+			_, _, b, a := c.RGBA()
 			img.Set(x, y, color.RGBA{
 				R: 0,             // Красный канал = 0
 				G: 0,             // Зеленый канал = 0
