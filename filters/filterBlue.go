@@ -5,17 +5,21 @@ import (
 	"image/color"
 )
 
-// ApplyBlueFilter retains only the blue channel
-func ApplyBlueFilter(img image.Image) image.Image {
+func ApplyBlueFilter(img *image.RGBA) *image.RGBA {
 	bounds := img.Bounds()
-	out := image.NewRGBA(bounds)
+	width, height := bounds.Max.X, bounds.Max.Y
 
-	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
-		for x := bounds.Min.X; x < bounds.Max.X; x++ {
-			_, _, b, _ := img.At(x, y).RGBA()
-			out.Set(x, y, color.RGBA{0, 0, uint8(b), 255})
+	for y := 0; y < height; y++ {
+		for x := 0; x < width; x++ {
+            c := img.At(x, y)
+            _, _, b, a := c.RGBA()
+			img.Set(x, y, color.RGBA{
+				R: 0,             // Красный канал = 0
+				G: 0,             // Зеленый канал = 0
+				B: uint8(b >> 8), // Синий канал = значение синего
+				A: uint8(a >> 8), // Альфа канал остается прежним
+			})
 		}
 	}
-
-	return out
+	return img
 }
