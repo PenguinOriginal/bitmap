@@ -44,5 +44,5 @@ func ApplyPixelateFilter(img image.Image) image.Image {
 			}
 		}
 	}
-	return newImage
+	return img
 }
