@@ -26,7 +26,8 @@ func ValidateBMPFile(filePath string) error {
 	// Read first 2 bytes
 	_, err = file.Read(headerBuffer)
 	if err != nil {
-		return fmt.Errorf("error reading file: %v", err)
+		fmt.Fprintln(os.Stderr, "error reading file: %v", err)
+		os.Exit(1)
 	}
 
 	// Check BMP signature

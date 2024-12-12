@@ -1,6 +1,10 @@
-Add filters
+Add filters 
 
 get pixels, read header
+
+read write bmp
+
+add crop, mirror, rotate, invert func
 
 read arguments, add handlers for filters
 
