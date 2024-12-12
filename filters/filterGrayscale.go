@@ -5,18 +5,20 @@ import (
 	"image/color"
 )
 
-func ApplyGrayscaleFilter(img *image.RGBA) *image.RGBA {
+// ApplyGrayscaleFilter converts the image to grayscale.
+func ApplyGrayscaleFilter(img image.Image) image.Image {
 	bounds := img.Bounds()
-	for y := 0; y < bounds.Dy(); y++ {
-		for x := 0; x < bounds.Dx(); x++ {
-			c := img.At(x, y)
-			_, _, b, a := c.RGBA()
+	newImage := image.NewRGBA(bounds)
 
-			img.Set(x, y, color.RGBA{
-				R: 0,             // Красный канал = 0
-				G: 0,             // Зеленый канал = 0
-				B: uint8(b >> 8), // Синий канал = значение синего
-				A: uint8(a >> 8), // Альфа канал остается прежним
+	for x := bounds.Min.X; x < bounds.Max.X; x++ {
+		for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+			r, g, b, a := img.At(x, y).RGBA()
+			gray := uint8((r + g + b) / 3 >> 8)
+			newImage.Set(x, y, color.RGBA{
+				R: gray,
+				G: gray,
+				B: gray,
+				A: uint8(a >> 8),
 			})
 		}
 	}

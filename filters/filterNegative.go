@@ -7,16 +7,16 @@ import (
 
 func ApplyNegativeFilter(img *image.RGBA) *image.RGBA {
 	bounds := img.Bounds()
-	for y := 0; y < bounds.Dy(); y++ {
-		for x := 0; x < bounds.Dx(); x++ {
-			c := img.At(x, y)
-			_, _, b, a := c.RGBA()
+	newImage := image.NewRGBA(bounds)
 
-			img.Set(x, y, color.RGBA{
-				R: 0,             // Красный канал = 0
-				G: 0,             // Зеленый канал = 0
-				B: uint8(b >> 8), // Синий канал = значение синего
-				A: uint8(a >> 8), // Альфа канал остается прежним
+	for x := bounds.Min.X; x < bounds.Max.X; x++ {
+		for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+			r, g, b, a := img.At(x, y).RGBA()
+			newImage.Set(x, y, color.RGBA{
+				R: 255 - uint8(r>>8),
+				G: 255 - uint8(g>>8),
+				B: 255 - uint8(b>>8),
+				A: uint8(a >> 8),
 			})
 		}
 	}

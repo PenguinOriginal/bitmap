@@ -5,18 +5,43 @@ import (
 	"image/color"
 )
 
-func ApplyBlurFilter(img *image.RGBA) *image.RGBA {
+// ApplyBlurFilter applies a simple box blur effect to the image.
+func ApplyBlurFilter(img image.Image) image.Image {
 	bounds := img.Bounds()
-	for y := 0; y < bounds.Dy(); y++ {
-		for x := 0; x < bounds.Dx(); x++ {
-			c := img.At(x, y)
-			_, _, b, a := c.RGBA()
+	newImage := image.NewRGBA(bounds)
 
-			img.Set(x, y, color.RGBA{
-				R: 0,             // Красный канал = 0
-				G: 0,             // Зеленый канал = 0
-				B: uint8(b >> 8), // Синий канал = значение синего
-				A: uint8(a >> 8), // Альфа канал остается прежним
+	kernelSize := 5
+	offset := kernelSize / 2
+
+	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+		for x := bounds.Min.X; x < bounds.Max.X; x++ {
+			var r, g, b, a uint32
+			var count uint32
+
+			for ky := -offset; ky <= offset; ky++ {
+				for kx := -offset; kx <= offset; kx++ {
+					nx, ny := x+kx, y+ky
+					if nx >= bounds.Min.X && nx < bounds.Max.X && ny >= bounds.Min.Y && ny < bounds.Max.Y {
+						cr, cg, cb, ca := img.At(nx, ny).RGBA()
+						r += cr
+						g += cg
+						b += cb
+						a += ca
+						count++
+					}
+				}
+			}
+
+			r /= count
+			g /= count
+			b /= count
+			a /= count
+
+			newImage.Set(x, y, color.RGBA{
+				R: uint8(r >> 8),
+				G: uint8(g >> 8),
+				B: uint8(b >> 8),
+				A: uint8(a >> 8),
 			})
 		}
 	}

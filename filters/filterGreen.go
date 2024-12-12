@@ -5,20 +5,32 @@ import (
 	"image/color"
 )
 
-func ApplyGreenFilter(img *image.RGBA) *image.RGBA {
+// ApplyGreenFilter retains only the green channel
+func ApplyGreenFilter(img image.Image) image.Image {
 	bounds := img.Bounds()
-	for y := 0; y < bounds.Dy(); y++ {
-		for x := 0; x < bounds.Dx(); x++ {
-			c := img.At(x, y)
-			_, _, b, a := c.RGBA()
+	width, height := bounds.Max.X, bounds.Max.Y
 
-			img.Set(x, y, color.RGBA{
-				R: 0,             // Красный канал = 0
-				G: 0,             // Зеленый канал = 0
-				B: uint8(b >> 8), // Синий канал = значение синего
-				A: uint8(a >> 8), // Альфа канал остается прежним
+	// Create a new RGBA image to store the result
+	newImg := image.NewRGBA(image.Rect(0, 0, width, height))
+
+	// Loop through every pixel
+	for y := 0; y < height; y++ {
+		for x := 0; x < width; x++ {
+			// Get the color of the pixel
+			originalColor := img.At(x, y)
+
+			// Convert to RGBA
+			_, g, _, a := originalColor.RGBA()
+
+			// Retain only the green channel
+			newImg.Set(x, y, color.RGBA{
+				R: 0,             // No red channel
+				G: uint8(g >> 8), // Green channel
+				B: 0,             // No blue channel
+				A: uint8(a >> 8), // Alpha channel
 			})
 		}
 	}
+
 	return img
 }
