@@ -15,7 +15,7 @@ func validateBMPFile(filePath string) error {
 
 	file, err := os.Open(filePath)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "error opening file: %v", err)
+		fmt.Fprintln(os.Stderr, "error opening file:", err)
 		os.Exit(1)
 	}
 	defer file.Close()

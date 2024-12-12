@@ -1,8 +1,8 @@
 package main
 
 import (
-	. "bitmap/logics"
 	. "bitmap/commands"
+	. "bitmap/logics"
 	"fmt"
 	"os"
 )
@@ -20,16 +20,12 @@ func main() {
 
 	switch command {
 	case "header":
-		if stdinInputs, err := ReadFromStdin(); err == nil && len(stdinInputs) > 0 {
-			filename = stdinInputs[0]
-		}
-
 		if err := Header(filename); err != nil {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
 		}
 	case "apply":
-		//code
+		HandleApply()
 	default:
 		fmt.Fprintf(os.Stderr, "Invalid command: %s\n", command)
 		os.Exit(1)
