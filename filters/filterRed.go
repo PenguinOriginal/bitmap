@@ -16,7 +16,7 @@ func ApplyRedFilter(img *image.RGBA) *image.RGBA {
 				R: uint8(r >> 8),
 				G: 0,
 				B: 0,
-				A: uint8(a >> 8), // красный цвет
+				A: uint8(a >> 8), // красный цвет 1233
 			})
 		}
 	}
