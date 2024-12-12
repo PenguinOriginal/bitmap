@@ -1,6 +1,7 @@
 package filters
 
 import (
+	"fmt"
 	"image"
 	"image/color"
 )
@@ -44,5 +45,6 @@ func ApplyPixelateFilter(img image.Image) image.Image {
 			}
 		}
 	}
+	fmt.Println("123")
 	return img
 }
