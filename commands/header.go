@@ -1,6 +1,7 @@
 package commands
 
 import (
+	. "bitmap/logics"
 	"encoding/binary"
 	"fmt"
 	"os"

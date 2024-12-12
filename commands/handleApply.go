@@ -14,7 +14,7 @@ func HandleApply() {
 		os.Exit(1)
 	}
 
-	filters := os.Args[2]
+	filter := os.Args[2] // Здесь берется конкретный фильтр, например "--filter=blue"
 	inputFile := os.Args[3]
 	outputFile := os.Args[4]
 
@@ -24,38 +24,39 @@ func HandleApply() {
 		os.Exit(1)
 	}
 
-	for _, filter := range filters {
-		img = applyFilter(img, filter)
-		if img == nil {
-			fmt.Fprintf(os.Stderr, "Error applying filter: %s\n", filter)
-			os.Exit(1)
-		}
+	img1, ok := img.(*image.RGBA)
+	if !ok {
+		fmt.Fprintln(os.Stderr, "Error: image is not in RGBA format")
+		os.Exit(1)
 	}
 
-	if err := WriteBMP(outputFile, img); err != nil {
+	img1 = applyFilter(img1, filter)
+	if img1 == nil {
+		fmt.Fprintf(os.Stderr, "Error applying filter: %s\n", filter)
+		os.Exit(1)
+	}
+
+	if err := WriteBMP(outputFile, img1); err != nil {
 		fmt.Fprintf(os.Stderr, "Error writing file: %v\n", err)
 		os.Exit(1)
 	}
 }
 
-func applyFilter(img image.Image, filter string) image.Image {
+func applyFilter(img *image.RGBA, filter string) *image.RGBA {
 	switch filter {
 	case "--filter=blue":
-		return ApplyBlueFilter(img)
+		ApplyBlueFilter(img)
 	case "--filter=grayscale":
-		return ApplyGrayscaleFilter(img)
+		ApplyGrayscaleFilter(img)
 	case "--filter=negative":
-		return ApplyNegativeFilter(img)
+		ApplyNegativeFilter(img)
 	case "--filter=red":
-		return ApplyRedFilter(img)
+		ApplyRedFilter(img)
 	case "--filter=green":
-		return ApplyGreenFilter(img)
-	case "--filter=blur":
-		return ApplyBlurFilter(img)
-	case "--filter=pixelate":
-		return ApplyPixelateFilter(img)
+		ApplyGreenFilter(img)
 	default:
-		fmt.Fprintln(os.Stderr, "Invalid filter: %s\n", filter)
+		fmt.Fprintf(os.Stderr, "Invalid filter: %s\n", filter)
 		os.Exit(1)
 	}
+	return img
 }

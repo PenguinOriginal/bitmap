@@ -1,14 +1,14 @@
 Add filters 
 
-get pixels, read header
+get pixels, read header (yes)
 
 read write bmp (yes)
 
-connect rw bmp to handler apply
+connect rw bmp to handler apply (yes)
 
 add crop, mirror, rotate, invert func
 
-read arguments, add handlers for filters
+read arguments, add handlers for filters (yes)
 
 create a new structure for project
 

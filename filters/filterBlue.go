@@ -5,7 +5,7 @@ import (
 	"image/color"
 )
 
-func ApplyBlueFilter(img *image.RGBA) {
+func ApplyBlueFilter(img *image.RGBA) *image.RGBA {
 	bounds := img.Bounds()
 	for y := 0; y < bounds.Dy(); y++ {
 		for x := 0; x < bounds.Dx(); x++ {
@@ -20,4 +20,5 @@ func ApplyBlueFilter(img *image.RGBA) {
 			})
 		}
 	}
+	return img
 }
