@@ -1,7 +1,8 @@
-package commands
+package filters
 
 import (
-	"fmt"
+	"image"
+	"image/color"
 )
 
 func ApplyBlueFilter(img *image.RGBA) {
@@ -9,11 +10,11 @@ func ApplyBlueFilter(img *image.RGBA) {
 	for y := 0; y < bounds.Dy(); y++ {
 		for x := 0; x < bounds.Dx(); x++ {
 			c := img.At(x, y)
-			r, g, b, a := c.RGBA()
+			_, _, b, a := c.RGBA()
 
 			img.Set(x, y, color.RGBA{
-				R: 0,       // Красный канал = 0
-				G: 0,       // Зеленый канал = 0
+				R: 0,             // Красный канал = 0
+				G: 0,             // Зеленый канал = 0
 				B: uint8(b >> 8), // Синий канал = значение синего
 				A: uint8(a >> 8), // Альфа канал остается прежним
 			})

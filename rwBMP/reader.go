@@ -1,7 +1,7 @@
 package rwBMP
 
 import (
-	. "bitmap/commands"
+	. "bitmap/logics"
 	"encoding/binary"
 	"fmt"
 	"image"
@@ -9,7 +9,7 @@ import (
 	"os"
 )
 
-func readBMP(filename string) (image.Image, error) {
+func ReadBMP(filename string) (image.Image, error) {
 	err := ValidateBMPFile(filename)
 	if err != nil {
 		return nil, err

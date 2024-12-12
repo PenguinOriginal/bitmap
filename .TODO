@@ -2,7 +2,9 @@ Add filters
 
 get pixels, read header
 
-read write bmp
+read write bmp (yes)
+
+connect rw bmp to handler apply
 
 add crop, mirror, rotate, invert func
 

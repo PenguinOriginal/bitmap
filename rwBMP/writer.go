@@ -7,7 +7,7 @@ import (
 	"os"
 )
 
-func writeBMP(filename string, img image.Image) error {
+func WriteBMP(filename string, img image.Image) error {
 	outFile, err := os.Create(filename)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "failed to create file: %w", err)
