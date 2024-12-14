@@ -14,7 +14,7 @@ func HandleApply() {
 		os.Exit(1)
 	}
 
-	filter := os.Args[2] // Здесь берется конкретный фильтр, например "--filter=blue"
+	filter := os.Args[2] 
 	inputFile := os.Args[3]
 	outputFile := os.Args[4]
 

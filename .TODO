@@ -14,6 +14,8 @@ read arguments, add handlers for filters (yes)
 
 create a new structure for project
 
+support multiply commands
+
 gofumpt
 
 error handling
