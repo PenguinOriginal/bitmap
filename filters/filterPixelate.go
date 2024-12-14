@@ -4,10 +4,10 @@ import (
 	"image"
 	"image/color"
 )
+
 func ApplyPixelateFilter(img *image.RGBA) *image.RGBA {
-	blockSize := 1
+	blockSize := 10 // если равно 1 - это один пиксель, а 10 +/- это большой размер блока состоящий из пикселей. 10 defolt value
 	bounds := img.Bounds()
-	newImage := image.NewRGBA(bounds)
 
 	for y := bounds.Min.Y; y < bounds.Max.Y; y += blockSize {
 		for x := bounds.Min.X; x < bounds.Max.X; x += blockSize {
@@ -32,7 +32,7 @@ func ApplyPixelateFilter(img *image.RGBA) *image.RGBA {
 
 			for bx := x; bx < x+blockSize && bx < bounds.Max.X; bx++ {
 				for by := y; by < y+blockSize && by < bounds.Max.Y; by++ {
-					newImage.Set(bx, by, color.RGBA{
+					img.Set(bx, by, color.RGBA{
 						R: uint8(r >> 8),
 						G: uint8(g >> 8),
 						B: uint8(b >> 8),
