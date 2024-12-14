@@ -7,7 +7,6 @@ import (
 
 func ApplyGrayscaleFilter(img *image.RGBA) *image.RGBA {
 	bounds := img.Bounds()
-	newImage := image.NewRGBA(bounds)
 
 	for x := bounds.Min.X; x < bounds.Max.X; x++ {
 		for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
@@ -24,7 +23,7 @@ func ApplyGrayscaleFilter(img *image.RGBA) *image.RGBA {
 			gray := uint8((r + g + b) / 3)
 
 			// Устанавливаем серый оттенок для каждого пикселя
-			newImage.Set(x, y, color.RGBA{
+			img.Set(x, y, color.RGBA{
 				R: gray,
 				G: gray,
 				B: gray,
@@ -33,5 +32,5 @@ func ApplyGrayscaleFilter(img *image.RGBA) *image.RGBA {
 		}
 	}
 
-	return newImage // Возвращаем новое изображение с серыми оттенками
+	return img
 }

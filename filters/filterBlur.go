@@ -30,7 +30,6 @@ func ApplyBlurFilter(img *image.RGBA) *image.RGBA {
 				}
 			}
 
-			// Усреднение значений
 			if count > 0 {
 				r /= count
 				g /= count
