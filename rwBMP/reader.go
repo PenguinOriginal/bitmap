@@ -1,7 +1,7 @@
 package rwBMP
 
 import (
-	. "bitmap/logics"
+	. "bitmap/utils"
 	"encoding/binary"
 	"fmt"
 	"image"

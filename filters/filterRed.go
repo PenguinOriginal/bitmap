@@ -13,7 +13,7 @@ func ApplyRedFilter(img *image.RGBA) *image.RGBA {
 			r, _, _, a := c.RGBA()
 
 			img.Set(x, y, color.RGBA{
-				R: uint8(r >> 8), // красный цвет
+				R: uint8(r >> 8),
 				G: 0,
 				B: 0,
 				A: uint8(a >> 8),

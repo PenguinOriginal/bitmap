@@ -1,4 +1,4 @@
-Add filters 
+Add filters > fix pixelate, blur filters
 
 get pixels, read header (yes)
 
@@ -23,4 +23,8 @@ _________________________________________________________________________
 
 optional:
 
-add supporting img png jpeg formats
+add supporting png jpeg formats
+
+add randomizing filters
+
+add filters Brightness Contrast Saturation Exposure Color Temperature

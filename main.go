@@ -2,7 +2,7 @@ package main
 
 import (
 	. "bitmap/commands"
-	. "bitmap/logics"
+	. "bitmap/utils"
 	"fmt"
 	"os"
 )
@@ -11,7 +11,7 @@ func main() {
 	defer HandlePanic()
 
 	if len(os.Args) < 3 {
-		fmt.Fprintf(os.Stderr, "Usage: %s header <filename>\n", os.Args[0])
+		fmt.Fprintf(os.Stderr, "Usage: %s command <filename>\n", os.Args[0])
 		os.Exit(1)
 	}
 
