@@ -84,6 +84,8 @@ func applyFilter(img *image.RGBA, flagFiltr string) *image.RGBA {
 		ApplyPixelateFilter(img)
 	case "blur":
 		ApplyBlurFilter(img)
+	case "rotate":
+		ApplyRotateFilter(img)
 	default:
 		fmt.Fprintf(os.Stderr, "Invalid filter: %s\n", flagFiltr)
 		os.Exit(1)
