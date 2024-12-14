@@ -3,7 +3,6 @@ package commands
 import (
 	. "bitmap/filters"
 	. "bitmap/rwBMP"
-	"flag"
 	"fmt"
 	"image"
 	"os"
@@ -16,43 +15,42 @@ func HandleApply() {
 		os.Exit(1)
 	}
 
-	flagFiltrs := flag.String("filter", "", "список фильтров через запятую (например, blue,grayscale)")
-	flag.CommandLine.Parse(os.Args[2:])
 	args := os.Args
+	var filterList []string
 	var inputFile, outputFile string
 
-	for i := range args[2:] {
+	for i := range args {
+		if strings.HasPrefix(args[i], "--filter=") {
+			result := strings.ReplaceAll(args[i], "--filter=", "")
+			filterList = append(filterList, result)
+		}
+
 		if strings.HasSuffix(args[i], ".bmp") {
 			inputFile = args[i]
 			outputFile = args[i+1]
 			break
 		}
 
-		if *flagFiltrs == "" {
-			fmt.Fprintln(os.Stderr, "Error: No filter specified")
-			os.Exit(1)
-		}
+	}
+	fmt.Println(filterList)
 
-		img, err := ReadBMP(inputFile)
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "Error reading file: %v\n", err)
-			os.Exit(1)
-		}
+	img, err := ReadBMP(inputFile)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error reading file: %v\n", err)
+		os.Exit(1)
+	}
 
+	for i := range filterList {
 		img1, ok := img.(*image.RGBA)
 		if !ok {
 			fmt.Fprintln(os.Stderr, "Error: image is not in RGBA format")
 			os.Exit(1)
 		}
 
-		filters := splitFilters(*flagFiltrs)
-
-		for _, filter := range filters {
-			img1 = applyFilter(img1, filter)
-			if img1 == nil {
-				fmt.Fprintf(os.Stderr, "Error applying filter: %s\n", filter)
-				os.Exit(1)
-			}
+		img1 = applyFilter(img1, filterList[i])
+		if img1 == nil {
+			fmt.Fprintf(os.Stderr, "Error applying filter: %s\n", filterList[i])
+			os.Exit(1)
 		}
 
 		if err := WriteBMP(outputFile, img1); err != nil {
@@ -62,12 +60,8 @@ func HandleApply() {
 	}
 }
 
-func splitFilters(filtersStr string) []string {
-	return strings.Split(filtersStr, ",")
-}
-
-func applyFilter(img *image.RGBA, filter string) *image.RGBA {
-	switch filter {
+func applyFilter(img *image.RGBA, flagFiltr string) *image.RGBA {
+	switch flagFiltr {
 	case "blue":
 		ApplyBlueFilter(img)
 	case "grayscale":
@@ -83,7 +77,7 @@ func applyFilter(img *image.RGBA, filter string) *image.RGBA {
 	case "blur":
 		ApplyBlurFilter(img)
 	default:
-		fmt.Fprintf(os.Stderr, "Invalid filter: %s\n", filter)
+		fmt.Fprintf(os.Stderr, "Invalid filter: %s\n", flagFiltr)
 		os.Exit(1)
 	}
 	return img
