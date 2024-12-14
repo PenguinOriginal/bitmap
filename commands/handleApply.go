@@ -3,6 +3,7 @@ package commands
 import (
 	. "bitmap/filters"
 	. "bitmap/rwBMP"
+	"flag"
 	"fmt"
 	"image"
 	"os"
@@ -14,7 +15,8 @@ func HandleApply() {
 		os.Exit(1)
 	}
 
-	filter := os.Args[2] 
+	flagFiltr := flag.String("filter", "", "для отброжение фальтра")
+	flag.CommandLine.Parse(os.Args[2:])
 	inputFile := os.Args[3]
 	outputFile := os.Args[4]
 
@@ -30,9 +32,9 @@ func HandleApply() {
 		os.Exit(1)
 	}
 
-	img1 = applyFilter(img1, filter)
+	img1 = applyFilter(img1, *flagFiltr)
 	if img1 == nil {
-		fmt.Fprintf(os.Stderr, "Error applying filter: %s\n", filter)
+		fmt.Fprintf(os.Stderr, "Error applying filter: %s\n", *flagFiltr)
 		os.Exit(1)
 	}
 
@@ -42,24 +44,24 @@ func HandleApply() {
 	}
 }
 
-func applyFilter(img *image.RGBA, filter string) *image.RGBA {
-	switch filter {
-	case "--filter=blue":
+func applyFilter(img *image.RGBA, flagFiltr string) *image.RGBA {
+	switch flagFiltr {
+	case "blue":
 		ApplyBlueFilter(img)
-	case "--filter=grayscale":
+	case "grayscale":
 		ApplyGrayscaleFilter(img)
-	case "--filter=negative":
+	case "negative":
 		ApplyNegativeFilter(img)
-	case "--filter=red":
+	case "red":
 		ApplyRedFilter(img)
-	case "--filter=green":
+	case "green":
 		ApplyGreenFilter(img)
-	case "--filter=pixelate":
+	case "pixelate":
 		ApplyPixelateFilter(img)
-	case "--filter=blur":
+	case "blur":
 		ApplyBlurFilter(img)
 	default:
-		fmt.Fprintf(os.Stderr, "Invalid filter: %s\n", filter)
+		fmt.Fprintf(os.Stderr, "Invalid filter: %s\n", flagFiltr)
 		os.Exit(1)
 	}
 	return img
