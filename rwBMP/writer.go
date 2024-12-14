@@ -8,6 +8,11 @@ import (
 )
 
 func WriteBMP(filename string, img image.Image) error {
+	if filename == "" {
+		fmt.Fprintf(os.Stderr, "Error: No .bmp file provided\n")
+		os.Exit(1)
+	}
+
 	outFile, err := os.Create(filename)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "failed to create file: %w", err)

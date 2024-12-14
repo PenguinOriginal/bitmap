@@ -6,7 +6,7 @@ import (
 )
 
 // ApplyGrayscaleFilter converts the image to grayscale.
-func ApplyGrayscaleFilter(img image.Image) image.Image {
+func ApplyGrayscaleFilter(img *image.RGBA) *image.RGBA {
 	bounds := img.Bounds()
 	newImage := image.NewRGBA(bounds)
 

@@ -11,7 +11,7 @@ import (
 
 func HandleApply() {
 	if len(os.Args) < 4 {
-		fmt.Fprintf(os.Stderr, "Usage: %s apply <filter> <filename> <output_filename>\n", os.Args[0])
+		fmt.Fprintf(os.Stderr, "Usage: apply <filter> <filename> <output_filename>\n")
 		os.Exit(1)
 	}
 
@@ -19,7 +19,7 @@ func HandleApply() {
 	var filterList []string
 	var inputFile, outputFile string
 
-	for i := range args {
+	for i := 2; i < len(args); i++ {
 		if strings.HasPrefix(args[i], "--filter=") {
 			result := strings.ReplaceAll(args[i], "--filter=", "")
 			filterList = append(filterList, result)
@@ -27,16 +27,24 @@ func HandleApply() {
 
 		if strings.HasSuffix(args[i], ".bmp") {
 			inputFile = args[i]
-			outputFile = args[i+1]
+			if i+1 < len(args) {
+				outputFile = args[i+1]
+			} else {
+				fmt.Fprintf(os.Stderr, "Error: No output file provided\n")
+				os.Exit(1)
+			}
 			break
 		}
-
 	}
-	fmt.Println(filterList)
 
 	img, err := ReadBMP(inputFile)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error reading file: %v\n", err)
+		os.Exit(1)
+	}
+
+	if inputFile == "" || outputFile == "" {
+		fmt.Fprintf(os.Stderr, "Error: No .bmp file provided\n")
 		os.Exit(1)
 	}
 

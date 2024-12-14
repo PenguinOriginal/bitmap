@@ -142,7 +142,6 @@ func main() {
 		for x := 0; x < bounds.Dx(); x++ {
 			c := img.At(x, y)
 			r, g, b, a := c.RGBA()
-			// Инвертируем цвета
 			img.(*image.RGBA).Set(x, y, color.RGBA{
 				R: uint8(255 - r>>8),
 				G: uint8(255 - g>>8),

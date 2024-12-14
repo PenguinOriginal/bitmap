@@ -5,8 +5,7 @@ import (
 	"image/color"
 )
 
-// ApplyBlurFilter applies a simple box blur effect to the image.
-func ApplyBlurFilter(img image.Image) image.Image {
+func ApplyBlurFilter(img *image.RGBA) *image.RGBA {
 	bounds := img.Bounds()
 	newImage := image.NewRGBA(bounds)
 
