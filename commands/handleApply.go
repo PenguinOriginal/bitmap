@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"image"
 	"os"
+	"strings"
 )
 
 func HandleApply() {
@@ -15,37 +16,58 @@ func HandleApply() {
 		os.Exit(1)
 	}
 
-	flagFiltr := flag.String("filter", "", "для отброжение фальтра")
+	flagFiltrs := flag.String("filter", "", "список фильтров через запятую (например, blue,grayscale)")
 	flag.CommandLine.Parse(os.Args[2:])
-	inputFile := os.Args[3]
-	outputFile := os.Args[4]
+	args := os.Args
+	var inputFile, outputFile string
 
-	img, err := ReadBMP(inputFile)
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error reading file: %v\n", err)
-		os.Exit(1)
-	}
+	for i := range args[2:] {
+		if strings.HasSuffix(args[i], ".bmp") {
+			inputFile = args[i]
+			outputFile = args[i+1]
+			break
+		}
 
-	img1, ok := img.(*image.RGBA)
-	if !ok {
-		fmt.Fprintln(os.Stderr, "Error: image is not in RGBA format")
-		os.Exit(1)
-	}
+		if *flagFiltrs == "" {
+			fmt.Fprintln(os.Stderr, "Error: No filter specified")
+			os.Exit(1)
+		}
 
-	img1 = applyFilter(img1, *flagFiltr)
-	if img1 == nil {
-		fmt.Fprintf(os.Stderr, "Error applying filter: %s\n", *flagFiltr)
-		os.Exit(1)
-	}
+		img, err := ReadBMP(inputFile)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error reading file: %v\n", err)
+			os.Exit(1)
+		}
 
-	if err := WriteBMP(outputFile, img1); err != nil {
-		fmt.Fprintf(os.Stderr, "Error writing file: %v\n", err)
-		os.Exit(1)
+		img1, ok := img.(*image.RGBA)
+		if !ok {
+			fmt.Fprintln(os.Stderr, "Error: image is not in RGBA format")
+			os.Exit(1)
+		}
+
+		filters := splitFilters(*flagFiltrs)
+
+		for _, filter := range filters {
+			img1 = applyFilter(img1, filter)
+			if img1 == nil {
+				fmt.Fprintf(os.Stderr, "Error applying filter: %s\n", filter)
+				os.Exit(1)
+			}
+		}
+
+		if err := WriteBMP(outputFile, img1); err != nil {
+			fmt.Fprintf(os.Stderr, "Error writing file: %v\n", err)
+			os.Exit(1)
+		}
 	}
 }
 
-func applyFilter(img *image.RGBA, flagFiltr string) *image.RGBA {
-	switch flagFiltr {
+func splitFilters(filtersStr string) []string {
+	return strings.Split(filtersStr, ",")
+}
+
+func applyFilter(img *image.RGBA, filter string) *image.RGBA {
+	switch filter {
 	case "blue":
 		ApplyBlueFilter(img)
 	case "grayscale":
@@ -61,7 +83,7 @@ func applyFilter(img *image.RGBA, flagFiltr string) *image.RGBA {
 	case "blur":
 		ApplyBlurFilter(img)
 	default:
-		fmt.Fprintf(os.Stderr, "Invalid filter: %s\n", flagFiltr)
+		fmt.Fprintf(os.Stderr, "Invalid filter: %s\n", filter)
 		os.Exit(1)
 	}
 	return img

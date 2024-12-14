@@ -5,6 +5,7 @@ import (
 	. "bitmap/utils"
 	"fmt"
 	"os"
+	"strings"
 )
 
 func main() {
@@ -15,8 +16,21 @@ func main() {
 		os.Exit(1)
 	}
 
+	args := os.Args
+	var filename string
+	for i := 2; i < len(args); i++ {
+		if strings.HasSuffix(args[i], ".bmp") {
+			filename = args[i]
+			break
+		}
+	}
+
+	if filename == "" {
+		fmt.Fprintf(os.Stderr, "Error: No .bmp file provided\n")
+		os.Exit(1)
+	}
+
 	command := os.Args[1]
-	filename := os.Args[2]
 
 	switch command {
 	case "header":
