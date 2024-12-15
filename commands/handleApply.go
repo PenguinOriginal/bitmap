@@ -24,6 +24,10 @@ func HandleApply() {
 			result := strings.ReplaceAll(args[i], "--filter=", "")
 			filterList = append(filterList, result)
 		}
+		if strings.HasPrefix(args[i], "--rotate=") {
+			result := strings.ReplaceAll(args[i], "--rotate=", "")
+			filterList = append(filterList, result)
+		}
 
 		if strings.HasSuffix(args[i], ".bmp") {
 			inputFile = args[i]
@@ -84,7 +88,7 @@ func applyFilter(img *image.RGBA, flagFiltr string) *image.RGBA {
 		ApplyPixelateFilter(img)
 	case "blur":
 		ApplyBlurFilter(img)
-	case "rotate":
+	case "right":
 		ApplyRotateFilter(img)
 	default:
 		fmt.Fprintf(os.Stderr, "Invalid filter: %s\n", flagFiltr)
