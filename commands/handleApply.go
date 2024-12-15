@@ -14,6 +14,7 @@ func HandleApply() {
 		fmt.Fprintf(os.Stderr, "Usage: apply <filter> <filename> <output_filename>\n")
 		os.Exit(1)
 	}
+	var hasRotate bool
 
 	args := os.Args
 	var filterList []string
@@ -25,6 +26,7 @@ func HandleApply() {
 			filterList = append(filterList, result)
 		}
 		if strings.HasPrefix(args[i], "--rotate=") {
+			hasRotate = true
 			result := strings.ReplaceAll(args[i], "--rotate=", "")
 			filterList = append(filterList, result)
 		}
@@ -39,6 +41,9 @@ func HandleApply() {
 			}
 			break
 		}
+	}
+	if hasRotate {
+		ApplyRotateFilter(inputFile, outputFile)
 	}
 
 	img, err := ReadBMP(inputFile)
@@ -88,8 +93,6 @@ func applyFilter(img *image.RGBA, flagFiltr string) *image.RGBA {
 		ApplyPixelateFilter(img)
 	case "blur":
 		ApplyBlurFilter(img)
-	case "right":
-		ApplyRotateFilter(img)
 	default:
 		fmt.Fprintf(os.Stderr, "Invalid filter: %s\n", flagFiltr)
 		os.Exit(1)
