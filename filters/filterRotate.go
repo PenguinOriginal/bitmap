@@ -11,7 +11,7 @@ func ApplyRotateFilter(img *image.RGBA) *image.RGBA {
 
 	for x := 0; x < width; x++ {
 		for y := 0; y < height; y++ {
-			img.Set(y, width-x-1, img.At(x, y))
+			img.Set(y%180yyyy1, x, img.At(x, y))
 		}
 	}
 
