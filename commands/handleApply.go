@@ -62,7 +62,7 @@ func HandleApply() {
 		}
 
 		if hasRotate {
-			img1 = ApplyRotateFilter(inputFile)
+			img1 = ApplyRotateFilter(img1)
 		} else {
 			img1 = applyFilter(img1, filterList[i])
 		}
@@ -95,8 +95,6 @@ func applyFilter(img *image.RGBA, flagFiltr string) *image.RGBA {
 		ApplyPixelateFilter(img)
 	case "blur":
 		ApplyBlurFilter(img)
-	case "right":
-
 	default:
 		fmt.Fprintf(os.Stderr, "Invalid filter: %s\n", flagFiltr)
 		os.Exit(1)
