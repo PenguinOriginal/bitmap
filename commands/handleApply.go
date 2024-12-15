@@ -42,9 +42,6 @@ func HandleApply() {
 			break
 		}
 	}
-	if hasRotate {
-		ApplyRotateFilter(inputFile, outputFile)
-	}
 
 	img, err := ReadBMP(inputFile)
 	if err != nil {
@@ -64,7 +61,12 @@ func HandleApply() {
 			os.Exit(1)
 		}
 
-		img1 = applyFilter(img1, filterList[i])
+		if hasRotate {
+			img1 = ApplyRotateFilter(inputFile)
+		} else {
+			img1 = applyFilter(img1, filterList[i])
+		}
+
 		if img1 == nil {
 			fmt.Fprintf(os.Stderr, "Error applying filter: %s\n", filterList[i])
 			os.Exit(1)
@@ -93,6 +95,8 @@ func applyFilter(img *image.RGBA, flagFiltr string) *image.RGBA {
 		ApplyPixelateFilter(img)
 	case "blur":
 		ApplyBlurFilter(img)
+	case "right":
+
 	default:
 		fmt.Fprintf(os.Stderr, "Invalid filter: %s\n", flagFiltr)
 		os.Exit(1)

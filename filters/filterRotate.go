@@ -1,19 +1,19 @@
 package filters
 
 import (
-	"fmt"
 	"image"
+	"os"
 
 	. "bitmap/rwBMP"
 )
 
 // ApplyRotateFilter поворачивает BMP изображение на 90 градусов по часовой стрелке
 //  read and write only individual logic work!
-func ApplyRotateFilter(inputPath, outputPath string) error {
+func ApplyRotateFilter(inputPath string) *image.RGBA {
 	// Читаем исходное изображение
 	img, err := ReadBMP(inputPath)
 	if err != nil {
-		return fmt.Errorf("не удалось прочитать изображение: %w", err)
+		os.Exit(1)
 	}
 
 	// Получаем размеры исходного изображения
@@ -34,11 +34,5 @@ func ApplyRotateFilter(inputPath, outputPath string) error {
 		}
 	}
 
-	// Сохраняем повернутое изображение
-	err = WriteBMP(outputPath, rotatedImg)
-	if err != nil {
-		return fmt.Errorf("не удалось сохранить изображение: %w", err)
-	}
-
-	return nil
+	return rotatedImg
 }
