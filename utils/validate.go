@@ -9,7 +9,6 @@ import (
 
 func ValidateBMPFile(filePath string) error {
 	if ext := strings.ToLower(filepath.Ext(filePath)); ext != ".bmp" {
-		fmt.Println(filePath)
 		fmt.Fprintf(os.Stderr, "%s is not a bitmap file\n", filePath)
 		os.Exit(1)
 	}

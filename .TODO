@@ -1,4 +1,4 @@
-Add filters > fix pixelate, blur filters
+Add filters > fix pixelate, blur filters (yes)
 
 get pixels, read header (yes)
 
@@ -14,7 +14,7 @@ read arguments, add handlers for filters (yes)
 
 create a new structure for project
 
-support multiply commands
+support multiply commands (yes)
 
 gofumpt
 
