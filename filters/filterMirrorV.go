@@ -5,20 +5,20 @@ import (
 )
 
 func ApplyMirrorV(img *image.RGBA) *image.RGBA {
-
 	bounds := img.Bounds()
 	width, height := bounds.Dx(), bounds.Dy()
 
-	rotatedImg := image.NewRGBA(image.Rect(0, 0, height, width))
+	mirroredImg := image.NewRGBA(bounds)
 
 	for y := 0; y < height; y++ {
 		for x := 0; x < width; x++ {
-			pixelColor := img.At(x, y)
+			topColor := img.At(x, y)
+			bottomColor := img.At(x, height-y-1)
 
-			rotatedImg.Set(height-1-y, x, pixelColor)
+			mirroredImg.Set(x, y, bottomColor)
+			mirroredImg.Set(x, height-y-1, topColor)
 		}
 	}
 
-	return rotatedImg
+	return mirroredImg
 }
-
