@@ -3,12 +3,12 @@
 - [Commands](#commands)
 - [Flags](#flags)
 - [Options](#options)
-  - [Mirror Options](#Mirror)
-  - [Filter Options](#Filter)
-  - [Rotate Options](#Rotate)
+  - [Mirror Options](#mirror-options)
+  - [Filter Options](#filters-options)
+  - [Rotate Options](#rotate-options)
   - [Crop Options](#crop-options)
 - [Header Command](#header-command)
-- [License](#license)
+
 
 ## Usage
 ```bash
