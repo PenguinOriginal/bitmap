@@ -19,6 +19,8 @@ func HandleApply() {
 	var filterList []string
 	var rotateRCount, rotateLCount int
 	var inputFile, outputFile string
+	var hasMirrorH bool
+	var hasMirrorV bool
 
 	for i := 2; i < len(args); i++ {
 		switch {
@@ -31,6 +33,17 @@ func HandleApply() {
 
 		case strings.HasPrefix(args[i], "--rotate=left"):
 			rotateLCount++
+
+		case strings.HasPrefix(args[i], "--mirror="):
+			res := strings.ReplaceAll(args[i], "--mirror=", "")
+			if res == "horizontal" || res == "hor" || res == "h" || res == "horizontally" {
+				hasMirrorH = true
+			}
+
+			if res == "vertical" || res == "ver" || res == "v" || res == "vertically" {
+				hasMirrorV = true
+            }
+
 
 		case strings.HasSuffix(args[i], ".bmp"):
 			if inputFile == "" {
@@ -63,6 +76,20 @@ func HandleApply() {
 		os.Exit(1)
 	}
 
+	if hasMirrorH && hasMirrorV {
+        fmt.Fprintf(os.Stderr, "Error: Cannot apply both horizontal and vertical mirroring simultaneously\n")
+        os.Exit(1)
+    }
+
+	if hasMirrorH {
+        img1 = ApplyMirrorH(img1)
+    }
+
+	if hasMirrorV {
+        img1 = ApplyMirrorV(img1)
+    }
+
+
 	for i := 0; i < rotateRCount; i++ {
 		img1 = ApplyRotateFilterR(img1)
 	}
@@ -79,6 +106,8 @@ func HandleApply() {
 		fmt.Fprintf(os.Stderr, "Error writing file: %v\n", err)
 		os.Exit(1)
 	}
+
+	
 }
 
 func applyFilter(img *image.RGBA, flagFilter string) *image.RGBA {
