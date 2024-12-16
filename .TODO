@@ -8,7 +8,9 @@ connect rw bmp to handler apply (yes)
 
 add crop filter
 
-add mirror, rotate, invert func
+add mirror func 
+
+add rotate func
 
 read arguments, add handlers for filters (yes)
 

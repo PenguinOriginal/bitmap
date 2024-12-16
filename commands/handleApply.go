@@ -10,37 +10,45 @@ import (
 )
 
 func HandleApply() {
-	if len(os.Args) < 4 {
+	args := os.Args
+	if len(args) < 4 {
 		fmt.Fprintf(os.Stderr, "Usage: apply <filter> <filename> <output_filename>\n")
 		os.Exit(1)
 	}
-	var hasRotate bool
 
-	args := os.Args
 	var filterList []string
+	var rotateRCount, rotateLCount int
 	var inputFile, outputFile string
 
 	for i := 2; i < len(args); i++ {
-		if strings.HasPrefix(args[i], "--filter=") {
+		switch {
+		case strings.HasPrefix(args[i], "--filter="):
 			result := strings.ReplaceAll(args[i], "--filter=", "")
 			filterList = append(filterList, result)
-		}
-		if strings.HasPrefix(args[i], "--rotate=") {
-			hasRotate = true
-			result := strings.ReplaceAll(args[i], "--rotate=", "")
-			filterList = append(filterList, result)
-		}
 
-		if strings.HasSuffix(args[i], ".bmp") {
-			inputFile = args[i]
-			if i+1 < len(args) {
-				outputFile = args[i+1]
-			} else {
-				fmt.Fprintf(os.Stderr, "Error: No output file provided\n")
-				os.Exit(1)
+		case strings.HasPrefix(args[i], "--rotate=right"):
+			rotateRCount++
+
+		case strings.HasPrefix(args[i], "--rotate=left"):
+			rotateLCount++
+
+		case strings.HasSuffix(args[i], ".bmp"):
+			if inputFile == "" {
+				inputFile = args[i]
+
+				if i+1 < len(args) && strings.HasSuffix(args[i+1], ".bmp") {
+					outputFile = args[i+1]
+				} else {
+					fmt.Fprintf(os.Stderr, "Error: No output file provided\n")
+					os.Exit(1)
+				}
 			}
-			break
 		}
+	}
+
+	if inputFile == "" || outputFile == "" {
+		fmt.Fprintf(os.Stderr, "Error: No .bmp file provided\n")
+		os.Exit(1)
 	}
 
 	img, err := ReadBMP(inputFile)
@@ -49,38 +57,32 @@ func HandleApply() {
 		os.Exit(1)
 	}
 
-	if inputFile == "" || outputFile == "" {
-		fmt.Fprintf(os.Stderr, "Error: No .bmp file provided\n")
+	img1, ok := img.(*image.RGBA)
+	if !ok {
+		fmt.Fprintln(os.Stderr, "Error: image is not in RGBA format")
 		os.Exit(1)
 	}
 
-	for i := range filterList {
-		img1, ok := img.(*image.RGBA)
-		if !ok {
-			fmt.Fprintln(os.Stderr, "Error: image is not in RGBA format")
-			os.Exit(1)
-		}
+	for i := 0; i < rotateRCount; i++ {
+		img1 = ApplyRotateFilterR(img1)
+	}
 
-		if hasRotate {
-			img1 = ApplyRotateFilter(img1)
-		} else {
-			img1 = applyFilter(img1, filterList[i])
-		}
+	for i := 0; i < rotateLCount; i++ {
+		img1 = ApplyRotateFilterL(img1)
+	}
 
-		if img1 == nil {
-			fmt.Fprintf(os.Stderr, "Error applying filter: %s\n", filterList[i])
-			os.Exit(1)
-		}
+	for _, filter := range filterList {
+		img1 = applyFilter(img1, filter)
+	}
 
-		if err := WriteBMP(outputFile, img1); err != nil {
-			fmt.Fprintf(os.Stderr, "Error writing file: %v\n", err)
-			os.Exit(1)
-		}
+	if err := WriteBMP(outputFile, img1); err != nil {
+		fmt.Fprintf(os.Stderr, "Error writing file: %v\n", err)
+		os.Exit(1)
 	}
 }
 
-func applyFilter(img *image.RGBA, flagFiltr string) *image.RGBA {
-	switch flagFiltr {
+func applyFilter(img *image.RGBA, flagFilter string) *image.RGBA {
+	switch flagFilter {
 	case "blue":
 		ApplyBlueFilter(img)
 	case "grayscale":
@@ -96,7 +98,7 @@ func applyFilter(img *image.RGBA, flagFiltr string) *image.RGBA {
 	case "blur":
 		ApplyBlurFilter(img)
 	default:
-		fmt.Fprintf(os.Stderr, "Invalid filter: %s\n", flagFiltr)
+		fmt.Fprintf(os.Stderr, "Invalid filter: %s\n", flagFilter)
 		os.Exit(1)
 	}
 	return img
