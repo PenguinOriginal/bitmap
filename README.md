@@ -1,38 +1,62 @@
-bitmap
-Learning Objectives
+## Table of Contents
+- [Usage](#usage)
+- [Commands](#commands)
+- [Flags](#flags)
+- [Options](#options)
+  - [Mirror Options](#mirror-options)
+  - [Filter Options](#filter-options)
+  - [Rotate Options](#rotate-options)
+  - [Crop Options](#crop-options)
+- [Header Command](#header-command)
+- [License](#license)
 
-    Bits and bytes
-    I/O
-    Algorithms
-    Files
+## Usage
+```bash
+bitmap <command> [arguments]
+```
 
-Abstract
+## Commands
+- **header**: Prints bitmap file header information.
+- **apply**: Applies processing to the image and saves it to the file.
 
-In this project, you will create a tool called bitmap to:
+## Flags
+- `-h`, `--help`: Prints program usage information.
 
-    Read and write bitmap image files.
-    Apply basic image processing algorithms.
-    Manipulate and transform bitmap images.
-    
-help function
+## Options
 
-$ ./bitmap
-Usage:
-  bitmap <command> [arguments]
+### Mirror 
+- `--mirror`: Mirrors a bitmap image either horizontally or vertically.
+  - `--mirror=horizontal`: Mirrors the image horizontally.
+  - `--mirror=vertical`: Mirrors the image vertically.
 
-The commands are:
-  header    prints bitmap file header information
-  apply     applies processing to the image and saves it to the file
-$ ./bitmap header --helps
-Usage:
-  bitmap header <source_file>
+###  Filters
+- `--filter`: Applies various filters to the image.
+  - `--filter=blue`: Retains only the blue channel.
+  - `--filter=red`: Retains only the red channel.
+  - `--filter=green`: Retains only the green channel.
+  - `--filter=grayscale`: Converts the image to grayscale.
+  - `--filter=negative`: Applies a negative filter.
+  - `--filter=pixelate`: Applies a pixelation effect (default block size: 20 pixels).
+  - `--filter=blur`: Applies a blur effect.
 
-Description:
-  Prints bitmap file header information
-$ ./bitmap apply --help
-Usage:
-  bitmap apply [options] <source_file> <output_file>
+### Rotate
+- `--rotate`: Rotates a bitmap image by a specified angle.
+  - `--rotate=90`: Rotates the image 90 degrees clockwise.
+  - `--rotate=180`: Rotates the image 180 degrees.
+  - `--rotate=270`: Rotates the image 270 degrees clockwise.
+  - `--rotate=left`: Rotates the image counterclockwise.
+  - `--rotate=-90`: Rotates the image 90 degrees counterclockwise.
+  - `--rotate=-180`: Rotates the image 180 degrees.
+  - `--rotate=-270`: Rotates the image 270 degrees counterclockwise.
+  - `--rotate=right`: Rotates the image clockwise.
 
-The options are:
-  -h, --help      prints program usage information
-  ...
+### Crop Options
+- `--crop`: Trims a bitmap image according to specified parameters.
+  - Accepts values in the format: `OffsetX-OffsetY-Width-Height`
+  - Example: `--crop=10-20-100-200` will crop starting from (10, 20) with width 100 and height 200.
+
+## Header Command
+### Usage
+```bash
+bitmap header <source_file>
+```
