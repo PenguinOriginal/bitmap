@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"image"
 	"os"
+	"strconv"
 	"strings"
 )
 
@@ -21,6 +22,8 @@ func HandleApply() {
 	var inputFile, outputFile string
 	var hasMirrorH bool
 	var hasMirrorV bool
+	var hasCrop bool
+	var parts []string
 
 	for i := 2; i < len(args); i++ {
 		switch {
@@ -33,6 +36,15 @@ func HandleApply() {
 
 		case strings.HasPrefix(args[i], "--rotate=left"):
 			rotateLCount++
+
+		case strings.HasPrefix(args[i], "--crop"):
+			hasCrop = true
+			res := strings.ReplaceAll(args[i], "--crop=", "")
+			parts = strings.Split(res, "-")
+			if len(parts) != 2 && len(parts) != 4 {
+				fmt.Fprintf(os.Stderr, "Error: Invalid crop value: %s\n", res)
+				os.Exit(1)
+			}
 
 		case strings.HasPrefix(args[i], "--mirror="):
 			res := strings.ReplaceAll(args[i], "--mirror=", "")
@@ -59,7 +71,6 @@ func HandleApply() {
 			fmt.Fprintf(os.Stderr, "Invalid argument: %s\n", args[i])
 			os.Exit(1)
 		}
-
 	}
 
 	ifOutputFileIsEmpty := strings.ReplaceAll(outputFile, ".bmp", "")
@@ -87,6 +98,11 @@ func HandleApply() {
 		os.Exit(1)
 	}
 
+	if hasCrop {
+		x, y, width, height := parseCropValue(parts, img1)
+		img1 = ApplyCropFilter(x, y, width, height, img1)
+	}
+
 	if hasMirrorH {
 		img1 = ApplyMirrorH(img1)
 	}
@@ -111,6 +127,31 @@ func HandleApply() {
 		fmt.Fprintf(os.Stderr, "Error writing file: %v\n", err)
 		os.Exit(1)
 	}
+}
+
+func parseCropValue(parts []string, img *image.RGBA) (int, int, int, int) {
+	var x, y, width, height int
+	if len(parts) == 2 {
+		x, _ = strconv.Atoi(parts[0])
+		y, _ = strconv.Atoi(parts[1])
+		width = img.Bounds().Dx() - x
+		height = img.Bounds().Dy() - y
+		if width < 0 || height < 0 {
+			fmt.Fprintf(os.Stderr, "Error: Invalid crop value: %s\n", parts[0])
+			os.Exit(1)
+		}
+	} else if len(parts) == 4 {
+		x, _ = strconv.Atoi(parts[0])
+		y, _ = strconv.Atoi(parts[1])
+		width, _ = strconv.Atoi(parts[2])
+		height, _ = strconv.Atoi(parts[3])
+		if x+width > img.Bounds().Dx() || y+height > img.Bounds().Dy() || width < 0 || height < 0 {
+			fmt.Fprintf(os.Stderr, "Error: Invalid crop value: %s\n", parts[0])
+			os.Exit(1)
+		}
+	}
+
+	return x, y, width, height
 }
 
 func applyFilter(img *image.RGBA, flagFilter string) *image.RGBA {
