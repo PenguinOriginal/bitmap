@@ -22,8 +22,8 @@ func HandleApply() {
 	var inputFile, outputFile string
 	var hasMirrorH bool
 	var hasMirrorV bool
-	var hasCrop bool
 	var parts []string
+	var partsPartsov [][]string
 
 	for i := 2; i < len(args); i++ {
 		switch {
@@ -38,9 +38,12 @@ func HandleApply() {
 			rotateLCount++
 
 		case strings.HasPrefix(args[i], "--crop"):
-			hasCrop = true
 			res := strings.ReplaceAll(args[i], "--crop=", "")
 			parts = strings.Split(res, "-")
+
+			partsPartsov = append(partsPartsov, parts)
+			fmt.Println(partsPartsov)
+
 			if len(parts) != 2 && len(parts) != 4 {
 				fmt.Fprintf(os.Stderr, "Error: Invalid crop value: %s\n", res)
 				os.Exit(1)
@@ -98,7 +101,7 @@ func HandleApply() {
 		os.Exit(1)
 	}
 
-	if hasCrop {
+	for _, parts := range partsPartsov {
 		x, y, width, height := parseCropValue(parts, img1)
 		img1 = ApplyCropFilter(x, y, width, height, img1)
 	}
@@ -145,10 +148,10 @@ func parseCropValue(parts []string, img *image.RGBA) (int, int, int, int) {
 		y, _ = strconv.Atoi(parts[1])
 		width, _ = strconv.Atoi(parts[2])
 		height, _ = strconv.Atoi(parts[3])
-		if x+width > img.Bounds().Dx() || y+height > img.Bounds().Dy() || width < 0 || height < 0 {
-			fmt.Fprintf(os.Stderr, "Error: Invalid crop value: %s\n", parts[0])
-			os.Exit(1)
-		}
+		// if x+width > img.Bounds().Dx() || y+height > img.Bounds().Dy() || width < 0 || height < 0 {
+		// 	fmt.Fprintf(os.Stderr, "Error: Invalid crop value: %s\n", parts[0])
+		// 	os.Exit(1)
+		// }
 	}
 
 	return x, y, width, height
