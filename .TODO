@@ -20,7 +20,7 @@ support multiply commands (yes)
 
 gofumpt
 
-error handling
+error handling and add test-cases in 4test/test-cases/cases.t
 
 _________________________________________________________________________
 

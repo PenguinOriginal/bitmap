@@ -42,8 +42,7 @@ func HandleApply() {
 
 			if res == "vertical" || res == "ver" || res == "v" || res == "vertically" {
 				hasMirrorV = true
-            }
-
+			}
 
 		case strings.HasSuffix(args[i], ".bmp"):
 			if inputFile == "" {
@@ -56,11 +55,18 @@ func HandleApply() {
 					os.Exit(1)
 				}
 			}
+		default:
+			fmt.Fprintf(os.Stderr, "Invalid argument: %s\n", args[i])
+			os.Exit(1)
 		}
+
 	}
 
-	if inputFile == "" || outputFile == "" {
-		fmt.Fprintf(os.Stderr, "Error: No .bmp file provided\n")
+	ifOutputFileIsEmpty := strings.ReplaceAll(outputFile, ".bmp", "")
+	ifInputFileIsEmopty := strings.ReplaceAll(inputFile, ".bmp", "")
+
+	if ifInputFileIsEmopty == "" || ifOutputFileIsEmpty == "" {
+		fmt.Fprintf(os.Stderr, "Error: No .bmp file provided or incorrect name\n")
 		os.Exit(1)
 	}
 
@@ -77,18 +83,17 @@ func HandleApply() {
 	}
 
 	if hasMirrorH && hasMirrorV {
-        fmt.Fprintf(os.Stderr, "Error: Cannot apply both horizontal and vertical mirroring simultaneously\n")
-        os.Exit(1)
-    }
+		fmt.Fprintf(os.Stderr, "Error: Cannot apply both horizontal and vertical mirroring simultaneously\n")
+		os.Exit(1)
+	}
 
 	if hasMirrorH {
-        img1 = ApplyMirrorH(img1)
-    }
+		img1 = ApplyMirrorH(img1)
+	}
 
 	if hasMirrorV {
-        img1 = ApplyMirrorV(img1)
-    }
-
+		img1 = ApplyMirrorV(img1)
+	}
 
 	for i := 0; i < rotateRCount; i++ {
 		img1 = ApplyRotateFilterR(img1)
@@ -106,8 +111,6 @@ func HandleApply() {
 		fmt.Fprintf(os.Stderr, "Error writing file: %v\n", err)
 		os.Exit(1)
 	}
-
-	
 }
 
 func applyFilter(img *image.RGBA, flagFilter string) *image.RGBA {

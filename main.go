@@ -40,8 +40,9 @@ func main() {
 		}
 	case "apply":
 		HandleApply()
+		fmt.Println("Work done!")
 	default:
-		fmt.Fprintf(os.Stderr, "Invalid command: %s\n", command)
+		fmt.Fprintf(os.Stderr, "Invalid command:%s\n", command)
 		os.Exit(1)
 	}
 }
