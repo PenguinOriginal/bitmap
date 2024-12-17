@@ -35,6 +35,7 @@ func ReadBMP(filename string) (image.Image, error) {
 	if height < 0 {
 		height = -height
 	}
+	
 
 	file.Seek(int64(dataOffset), 0)
 
