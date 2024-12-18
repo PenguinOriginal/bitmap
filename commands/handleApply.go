@@ -31,12 +31,26 @@ func HandleApply() {
 			result := strings.ReplaceAll(args[i], "--filter=", "")
 			filterList = append(filterList, result)
 
-		case strings.HasPrefix(args[i], "--rotate=right"):
-			rotateRCount++
+		case strings.HasPrefix(args[i], "--rotate="):
+			result := strings.ReplaceAll(args[i], "--rotate=", "")
+			resultForInt, err := strconv.Atoi(result)
+			if err != nil {
+				fmt.Fprintf(os.Stderr, "Error: Invalid rotate value: %s\n", result)
+				os.Exit(1)
+			}
 
-		case strings.HasPrefix(args[i], "--rotate=left"):
-			rotateLCount++
-
+			if result == "right" {
+				rotateRCount++
+			} else if result == "left" {
+				rotateLCount++
+			} else if resultForInt == 90 || resultForInt == 180 || resultForInt == 270 {
+				rotateRCount += resultForInt / 90
+			} else if resultForInt == -90 || resultForInt == -180 || resultForInt == -270 {
+				rotateLCount += resultForInt / -90
+			} else {
+				fmt.Fprintf(os.Stderr, "Error: Invalid rotate value: %s\n", result)
+				os.Exit(1)
+			}
 		case strings.HasPrefix(args[i], "--crop"):
 			res := strings.ReplaceAll(args[i], "--crop=", "")
 			parts = strings.Split(res, "-")
