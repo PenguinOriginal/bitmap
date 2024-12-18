@@ -95,11 +95,6 @@ func HandleApply() {
 		os.Exit(1)
 	}
 
-	if hasMirrorH && hasMirrorV {
-		fmt.Fprintf(os.Stderr, "Error: Cannot apply both horizontal and vertical mirroring simultaneously\n")
-		os.Exit(1)
-	}
-
 	for _, parts := range partsPartsov {
 		x, y, width, height := parseCropValue(parts, img1)
 		img1 = ApplyCropFilter(x, y, width, height, img1)
