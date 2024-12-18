@@ -10,7 +10,9 @@ import (
 
 func main() {
 	defer HandlePanic()
-
+	if len(os.Args) < 2 && os.Args[0] == "./bitmap" {
+		Help()
+	}
 	if len(os.Args) < 3 {
 		fmt.Fprintf(os.Stderr, "Usage: %s command <filename>\n", os.Args[0])
 		os.Exit(1)
