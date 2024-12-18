@@ -1,6 +1,7 @@
 package logics
 
 import (
+	"encoding/binary"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -8,32 +9,30 @@ import (
 )
 
 func ValidateBMPFile(filePath string) error {
-	if ext := strings.ToLower(filepath.Ext(filePath)); ext != ".bmp" {
-		fmt.Fprintf(os.Stderr, "%s is not a bitmap file\n", filePath)
-		os.Exit(1)
+	if strings.ToLower(filepath.Ext(filePath)) != ".bmp" {
+		return fmt.Errorf("%s is not a bitmap file", filePath)
 	}
 
 	file, err := os.Open(filePath)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "error opening file:", err)
-		os.Exit(1)
+		return fmt.Errorf("error opening file: %v", err)
 	}
 	defer file.Close()
 
-	// Buffer to read file type
-	headerBuffer := make([]byte, 2)
-
-	// Read first 2 bytes
-	_, err = file.Read(headerBuffer)
-	if err != nil {
-		fmt.Fprintln(os.Stderr, "error reading file: %v", err)
-		os.Exit(1)
+	header := make([]byte, 14)
+	if _, err := file.Read(header); err != nil {
+		return fmt.Errorf("error reading BMP header: %v", err)
+	}
+	if string(header[:2]) != "BM" {
+		return fmt.Errorf("%s is not a valid BMP file", filePath)
 	}
 
-	// Check BMP signature
-	fileType := string(headerBuffer)
-	if fileType != "BM" {
-		fmt.Fprintln(os.Stderr, "is not a bitmap file", filePath)
+	fileSize := binary.LittleEndian.Uint32(header[2:6])
+	dataOffset := binary.LittleEndian.Uint32(header[10:14])
+
+	// Проверяем наличие данных пикселей
+	if dataOffset >= fileSize || fileSize <= 54 {
+		fmt.Fprintln(os.Stderr, "no pixel data in the file")
 		os.Exit(1)
 	}
 

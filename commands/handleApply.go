@@ -76,9 +76,9 @@ func HandleApply() {
 	}
 
 	ifOutputFileIsEmpty := strings.ReplaceAll(outputFile, ".bmp", "")
-	ifInputFileIsEmopty := strings.ReplaceAll(inputFile, ".bmp", "")
+	ifInputFileIsEmpty := strings.ReplaceAll(inputFile, ".bmp", "")
 
-	if ifInputFileIsEmopty == "" || ifOutputFileIsEmpty == "" {
+	if ifInputFileIsEmpty == "" || ifOutputFileIsEmpty == "" {
 		fmt.Fprintf(os.Stderr, "Error: No .bmp file provided or incorrect name\n")
 		os.Exit(1)
 	}

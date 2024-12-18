@@ -6,11 +6,11 @@ read write bmp (yes)
 
 connect rw bmp to handler apply (yes)
 
-add crop filter
+add crop filter (yes)
 
-add mirror func 
+add mirror func  (yes)
 
-add rotate func
+add rotate func (yes)
 
 read arguments, add handlers for filters (yes)
 

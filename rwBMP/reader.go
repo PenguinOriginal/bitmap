@@ -35,7 +35,6 @@ func ReadBMP(filename string) (image.Image, error) {
 	if height < 0 {
 		height = -height
 	}
-	
 
 	file.Seek(int64(dataOffset), 0)
 
@@ -44,7 +43,7 @@ func ReadBMP(filename string) (image.Image, error) {
 	pixelData := make([]byte, rowSize*height)
 	_, err = file.Read(pixelData)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, ("failed to read pixel data: %w"), err)
+		fmt.Fprintln(os.Stderr, ("failed to read pixel data: incorrect inputFile"))
 		os.Exit(1)
 	}
 

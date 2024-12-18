@@ -24,15 +24,13 @@ default test - case:
 
 ./bitmap apply --crop=400-300 sample.bmp sample-cropped-400-300.bmp
 
-./bitmap apply --crop=20-20-100-100 --crop=25-2
-
 ./bitmap apply --mirror=horizontal --rotate=right --filter=negative --rotate=left --filter=green sample.bmp sample-mh-rr-fn-rl-fg.bmp
 
 
 
 not default test - case:
 
-./bitmap apply apply --filter=pixelate sample.bmp .bmp
+./bitmap apply --filter=pixelate sample.bmp .bmp
 
 
 
