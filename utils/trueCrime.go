@@ -13,7 +13,7 @@ func CheckTrue(filename string) bool {
 		fmt.Errorf("error opening file: %v", err)
 		os.Exit(1)
 	}
-	// utils.CheckTrue(file)
+
 	defer file.Close()
 
 	const headerSize = 54
@@ -21,7 +21,7 @@ func CheckTrue(filename string) bool {
 	if err != nil {
 		log.Fatal("Ошибка пропуска заголовка:", err)
 	}
-	buffer := make([]byte, 16)
+	buffer := make([]byte, 1024)
 	_, err = file.Read(buffer)
 	if err != nil {
 		log.Fatal("Ошибка чтения данных:", err)
@@ -32,6 +32,7 @@ func CheckTrue(filename string) bool {
 		flag = false
 	} else if is24Bit(buffer) {
 		fmt.Println("Файл 24-битный BMP")
+		flag = true
 	} else if is32Bit(buffer) {
 		fmt.Println("Файл 32-битный BMP")
 		flag = false

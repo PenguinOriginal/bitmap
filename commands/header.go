@@ -3,6 +3,7 @@ package commands
 import (
 	"encoding/binary"
 	"fmt"
+	"log"
 	"os"
 )
 
@@ -32,6 +33,17 @@ func Header(filename string) (error, string, uint16) {
 	heightInPixels := int32(binary.LittleEndian.Uint32(headerBuffer[22:26]))
 	pixelSizeInBits := binary.LittleEndian.Uint16(headerBuffer[28:30])
 	imageSizeInBytes := binary.LittleEndian.Uint32(headerBuffer[34:38])
+
+	fileInfo, err := file.Stat()
+	if err != nil {
+		return fmt.Errorf("не удалось получить информацию о файле: %v", err), "", 0
+	}
+	actualFileSize := uint32(fileInfo.Size())
+
+	if fileSizeInBytes != actualFileSize {
+		log.Fatal("фактический размер файла (%d байт) не соответствует заявленному в заголовке (%d байт)",
+			actualFileSize, fileSizeInBytes)
+	}
 
 	// Формируем строку для вывода информации
 	headerString := fmt.Sprintf(`+---------------------------+
