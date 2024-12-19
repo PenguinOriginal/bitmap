@@ -1,6 +1,8 @@
 package filters
 
-import "image"
+import (
+	"image"
+)
 
 func ApplyCropFilter(ofx, ofy, width, height int, img *image.RGBA) *image.RGBA {
 	croppedImg := image.NewRGBA(image.Rect(0, 0, width, height))

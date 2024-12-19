@@ -6,19 +6,25 @@ import (
 )
 
 func Help() {
-	fmt.Println("Usage:")
-	fmt.Println("	bitmap <command> [arguments]\n")
-	fmt.Println("The commands are:")
-	fmt.Println("$ ./bitmap header --helps")
-	fmt.Println("Usage:")
-	fmt.Println("    bitmap header <source_file>\n")
-	fmt.Println("Description:")
-	fmt.Println("    Prints bitmap file header information")
-	fmt.Println("$./bitmap apply --help")
-	fmt.Println("Usage:")
-	fmt.Println("    bitmap apply [options] <source_file> <output_file>\n")
-	fmt.Println("The options are:")
-	fmt.Println("    -h, --help      prints program usage information")
-	fmt.Println("    ...")
+	fmt.Fprintln(os.Stderr, `
+	Usage: bitmap <command> [arguments]
+	
+	The commands are:
+		header    prints bitmap file header information
+		apply     applies processing to the image and saves it to the file				
+		$ ./bitmap header --help
+	
+	Usage:
+		bitmap header <source_file>
+					
+		Description:
+		Prints bitmap file header information
+					
+	$ ./bitmap apply --help
+	Usage:
+		bitmap apply [options] <source_file> <output_file>
+					
+	The options are:
+		-h, --help      prints program usage information`)
 	os.Exit(0)
 }

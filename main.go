@@ -3,22 +3,25 @@ package main
 import (
 	. "bitmap/commands"
 	. "bitmap/utils"
+	"flag"
 	"fmt"
+	"log"
 	"os"
 	"strings"
 )
 
 func main() {
 	defer HandlePanic()
-	if len(os.Args) < 2 && os.Args[0] == "./bitmap" {
-		Help()
+
+	flag.Parse()
+	args := os.Args
+	if len(args) < 2 && args[0] == "./bitmap" {
 	}
-	if len(os.Args) < 3 {
-		fmt.Fprintf(os.Stderr, "Usage: %s command <filename>\n", os.Args[0])
+	if len(args) < 3 {
+		log.Fatal("Usage: %s command <filename>\n", os.Args[0])
 		os.Exit(1)
 	}
 
-	args := os.Args
 	var filename string
 	for i := 2; i < len(args); i++ {
 		if strings.HasSuffix(args[i], ".bmp") {
@@ -26,10 +29,8 @@ func main() {
 			break
 		}
 	}
-
 	if filename == "" {
-		fmt.Fprintf(os.Stderr, "Error: No .bmp file provided\n")
-		os.Exit(1)
+		log.Fatal("Error: No .bmp file provided\n")
 	}
 
 	command := os.Args[1]
@@ -37,14 +38,12 @@ func main() {
 	switch command {
 	case "header":
 		if err := Header(filename); err != nil {
-			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-			os.Exit(1)
+			log.Fatal("Error: %v\n", err)
 		}
 	case "apply":
 		HandleApply()
 		fmt.Println("Work done!")
 	default:
-		fmt.Fprintf(os.Stderr, "Invalid command:%s\n", command)
-		os.Exit(1)
+		log.Fatal("Invalid command:%s\n", command)
 	}
 }
