@@ -1,10 +1,11 @@
 package commands
 
 import (
-	. "bitmap/utils"
 	"encoding/binary"
 	"fmt"
 	"os"
+
+	. "bitmap/utils"
 )
 
 func Header(filePath string) error {
@@ -37,19 +38,30 @@ func Header(filePath string) error {
 	pixelSizeInBits := binary.LittleEndian.Uint16(headerBuffer[28:30])
 	imageSizeInBytes := binary.LittleEndian.Uint32(headerBuffer[34:38])
 
-	fmt.Println("+---------------------------+")
-	fmt.Println("|     Bitmap File Header    |")
-	fmt.Println("+---------------------------+\n")
-	fmt.Println("BMP Header:")
-	fmt.Printf("- FileType %s\n", fileType)
-	fmt.Printf("- FileSizeInBytes %d\n", fileSizeInBytes)
-	fmt.Printf("- HeaderSize %d\n", headerSize)
-	fmt.Println("DIB Header:")
-	fmt.Printf("- DibHeaderSize %d\n", dibHeaderSize)
-	fmt.Printf("- WidthInPixels %d\n", widthInPixels)
-	fmt.Printf("- HeightInPixels %d\n", heightInPixels)
-	fmt.Printf("- PixelSizeInBits %d\n", pixelSizeInBits)
-	fmt.Printf("- ImageSizeInBytes %d\n", imageSizeInBytes)
+	fmt.Printf(`+---------------------------+
+|     Bitmap File Header    |
++---------------------------+
+
+BMP Header:
+- FileType %s
+- FileSizeInBytes %d
+- HeaderSize %d
+DIB Header:
+- DibHeaderSize %d
+- WidthInPixels %d
+- HeightInPixels %d
+- PixelSizeInBits %d
+- ImageSizeInBytes %d
+`,
+		fileType,
+		fileSizeInBytes,
+		headerSize,
+		dibHeaderSize,
+		widthInPixels,
+		heightInPixels,
+		pixelSizeInBits,
+		imageSizeInBytes,
+	)
 
 	return nil
 }

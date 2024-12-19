@@ -1,29 +1,31 @@
 package commands
 
 import (
-	. "bitmap/filters"
-	. "bitmap/rwBMP"
-	"fmt"
 	"image"
+	"log"
 	"os"
 	"strconv"
 	"strings"
+
+	. "bitmap/filters"
+	. "bitmap/rwBMP"
 )
 
 func HandleApply() {
 	args := os.Args
 	if len(args) < 4 {
-		fmt.Fprintf(os.Stderr, "Usage: apply <filter> <filename> <output_filename>\n")
-		os.Exit(1)
+		log.Fatal("Usage: apply <filter> <filename> <output_filename>\n")
 	}
 
 	var filterList []string
-	var rotateRCount, rotateLCount int
+
+	var rotate int = 0
 	var inputFile, outputFile string
 	var hasMirrorH bool
 	var hasMirrorV bool
 	var parts []string
 	var partsPartsov [][]string // двумерный массив содержащий части аргументов флага --crop
+	flagFilter(args)
 
 	for i := 2; i < len(args); i++ {
 		switch {
@@ -34,23 +36,17 @@ func HandleApply() {
 		case strings.HasPrefix(args[i], "--rotate="):
 			result := strings.ReplaceAll(args[i], "--rotate=", "")
 			resultForInt, err := strconv.Atoi(result)
-			if err != nil {
-				fmt.Fprintf(os.Stderr, "Error: Invalid rotate value: %s\n", result)
-				os.Exit(1)
+
+			if err != nil && result == "right" {
+				rotate++
+			} else if err != nil && result == "left" {
+				rotate--
+			} else if resultForInt == 90 || resultForInt == 180 || resultForInt == 270 || resultForInt == -90 || resultForInt == -180 || resultForInt == -270 {
+				rotate += resultForInt / 90
+			} else {
+				log.Fatalf("Error: Invalid rotate value: %s\n", result)
 			}
 
-			if result == "right" {
-				rotateRCount++
-			} else if result == "left" {
-				rotateLCount++
-			} else if resultForInt == 90 || resultForInt == 180 || resultForInt == 270 {
-				rotateRCount += resultForInt / 90
-			} else if resultForInt == -90 || resultForInt == -180 || resultForInt == -270 {
-				rotateLCount += resultForInt / -90
-			} else {
-				fmt.Fprintf(os.Stderr, "Error: Invalid rotate value: %s\n", result)
-				os.Exit(1)
-			}
 		case strings.HasPrefix(args[i], "--crop"):
 			res := strings.ReplaceAll(args[i], "--crop=", "")
 			parts = strings.Split(res, "-")
@@ -58,8 +54,7 @@ func HandleApply() {
 			partsPartsov = append(partsPartsov, parts)
 
 			if len(parts) != 2 && len(parts) != 4 {
-				fmt.Fprintf(os.Stderr, "Error: Invalid crop value: %s\n", res)
-				os.Exit(1)
+				log.Fatalf("Error: Invalid crop value: %s\n", res)
 			}
 
 		case strings.HasPrefix(args[i], "--mirror="):
@@ -79,13 +74,11 @@ func HandleApply() {
 				if i+1 < len(args) && strings.HasSuffix(args[i+1], ".bmp") {
 					outputFile = args[i+1]
 				} else {
-					fmt.Fprintf(os.Stderr, "Error: No output file provided\n")
-					os.Exit(1)
+					log.Fatal("Error: No output file provided\n")
 				}
 			}
 		default:
-			fmt.Fprintf(os.Stderr, "Invalid argument: %s\n", args[i])
-			os.Exit(1)
+			log.Fatalf("Invalid argument: %s\n", args[i])
 		}
 	}
 
@@ -93,20 +86,17 @@ func HandleApply() {
 	ifInputFileIsEmpty := strings.ReplaceAll(inputFile, ".bmp", "")
 
 	if ifInputFileIsEmpty == "" || ifOutputFileIsEmpty == "" {
-		fmt.Fprintf(os.Stderr, "Error: No .bmp file provided or incorrect name\n")
-		os.Exit(1)
+		log.Fatal("Error: No .bmp file provided or incorrect name\n")
 	}
 
 	img, err := ReadBMP(inputFile)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error reading file: %v\n", err)
-		os.Exit(1)
+		log.Fatal("Error reading file: %v\n", err)
 	}
 
 	img1, ok := img.(*image.RGBA)
 	if !ok {
-		fmt.Fprintln(os.Stderr, "Error: image is not in RGBA format")
-		os.Exit(1)
+		log.Fatal("Error: image is not in RGBA format")
 	}
 
 	for _, parts := range partsPartsov {
@@ -122,12 +112,16 @@ func HandleApply() {
 		img1 = ApplyMirrorV(img1)
 	}
 
-	for i := 0; i < rotateRCount; i++ {
-		img1 = ApplyRotateFilterR(img1)
+	if rotate < 0 {
+		counter := -rotate
+		for i := 0; i < counter; i++ {
+			img1 = ApplyRotate(img1, rotate)
+		}
 	}
-
-	for i := 0; i < rotateLCount; i++ {
-		img1 = ApplyRotateFilterL(img1)
+	if rotate > 0 {
+		for i := 0; i < rotate; i++ {
+			img1 = ApplyRotate(img1, rotate)
+		}
 	}
 
 	for _, filter := range filterList {
@@ -135,8 +129,7 @@ func HandleApply() {
 	}
 
 	if err := WriteBMP(outputFile, img1); err != nil {
-		fmt.Fprintf(os.Stderr, "Error writing file: %v\n", err)
-		os.Exit(1)
+		log.Fatalf("Error writing file: %v\n", err)
 	}
 }
 
@@ -148,8 +141,7 @@ func parseCropValue(parts []string, img *image.RGBA) (int, int, int, int) {
 		width = img.Bounds().Dx() - x
 		height = img.Bounds().Dy() - y
 		if width < 0 || height < 0 {
-			fmt.Fprintf(os.Stderr, "Error: Invalid crop value: %s\n", parts[0])
-			os.Exit(1)
+			log.Fatalf("Error: Invalid crop value: %s\n", parts[0])
 		}
 	} else if len(parts) == 4 {
 		x, _ = strconv.Atoi(parts[0])
@@ -157,8 +149,7 @@ func parseCropValue(parts []string, img *image.RGBA) (int, int, int, int) {
 		width, _ = strconv.Atoi(parts[2])
 		height, _ = strconv.Atoi(parts[3])
 		if x+width > img.Bounds().Dx() || y+height > img.Bounds().Dy() || width < 0 || height < 0 {
-			fmt.Fprintf(os.Stderr, "Error: Invalid crop value: %s\n", parts[0])
-			os.Exit(1)
+			log.Fatalf("Error: Invalid crop value: %s\n", parts[0])
 		}
 	}
 
@@ -182,8 +173,11 @@ func applyFilter(img *image.RGBA, flagFilter string) *image.RGBA {
 	case "blur":
 		ApplyBlurFilter(img)
 	default:
-		fmt.Fprintf(os.Stderr, "Invalid filter: %s\n", flagFilter)
-		os.Exit(1)
+		log.Fatalf("Invalid filter: %s\n", flagFilter)
+
 	}
 	return img
+}
+
+func flagFilter(args []string) {
 }
