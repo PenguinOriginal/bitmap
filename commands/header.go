@@ -6,11 +6,19 @@ import (
 	"os"
 )
 
-func Header(file *os.File) (error, string, uint16) {
+func Header(filename string) (error, string, uint16) {
+	file, err := os.Open(filename)
+	if err != nil {
+		fmt.Errorf("error opening file: %v", err)
+		os.Exit(1)
+	}
+	// utils.CheckTrue(file)
+	defer file.Close()
+
 	headerBuffer := make([]byte, 54)
 
 	// Read first 54 bytes
-	_, err := file.Read(headerBuffer)
+	_, err = file.Read(headerBuffer)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "error reading file")
 		os.Exit(1)
@@ -19,27 +27,27 @@ func Header(file *os.File) (error, string, uint16) {
 	fileType := string(headerBuffer[0:2])
 	fileSizeInBytes := binary.LittleEndian.Uint32(headerBuffer[2:6])
 	headerSize := uint32(14)
-
 	dibHeaderSize := binary.LittleEndian.Uint32(headerBuffer[14:18])
 	widthInPixels := int32(binary.LittleEndian.Uint32(headerBuffer[18:22]))
 	heightInPixels := int32(binary.LittleEndian.Uint32(headerBuffer[22:26]))
 	pixelSizeInBits := binary.LittleEndian.Uint16(headerBuffer[28:30])
 	imageSizeInBytes := binary.LittleEndian.Uint32(headerBuffer[34:38])
 
+	// Формируем строку для вывода информации
 	headerString := fmt.Sprintf(`+---------------------------+
 |     Bitmap File Header    |
 +---------------------------+
 
 BMP Header:
-- FileType %s
-- FileSizeInBytes %d
-- HeaderSize %d
+- FileType: %s
+- FileSizeInBytes: %d
+- HeaderSize: %d
 DIB Header:
-- DibHeaderSize %d
-- WidthInPixels %d
-- HeightInPixels %d
-- PixelSizeInBits %d
-- ImageSizeInBytes %d
+- DibHeaderSize: %d
+- WidthInPixels: %d
+- HeightInPixels: %d
+- PixelSizeInBits: %d
+- ImageSizeInBytes: %d
 `,
 		fileType,
 		fileSizeInBytes,

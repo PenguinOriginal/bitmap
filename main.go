@@ -30,16 +30,10 @@ func main() {
 		log.Fatal(err)
 	}
 
-	file, err := os.Open(filename)
-	if err != nil {
-		fmt.Errorf("error opening file: %v", err)
-		os.Exit(1)
-	}
-	defer file.Close()
-	utils.CheckTrue(file)
-	_, _, pixelSize := commands.Header(file)
+	_, _, pixelSize := commands.Header(filename)
+	realSize := utils.CheckTrue(filename)
 
-	if pixelSize != 24 {
+	if pixelSize != 24 && realSize {
 		fmt.Fprintln(os.Stderr, "Incorrect pixelsize")
 		os.Exit(1)
 	}
@@ -47,7 +41,7 @@ func main() {
 
 	switch command {
 	case "header":
-		if err, headerRes, _ := commands.Header(file); err != nil {
+		if err, headerRes, _ := commands.Header(filename); err != nil {
 			log.Fatal("Error: %v\n", err)
 		} else {
 			fmt.Println(headerRes)
