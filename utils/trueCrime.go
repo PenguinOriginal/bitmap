@@ -12,7 +12,7 @@ func CheckTrue(file *os.File) {
 		fmt.Println("Ошибка пропуска заголовка:", err)
 		return
 	}
-	buffer := make([]byte, 16) // Считаем данные для 8 пикселей (16-битные = 2 байта на пиксель)
+	buffer := make([]byte, 16)
 	_, err = file.Read(buffer)
 	if err != nil {
 		fmt.Println("Ошибка чтения данных:", err)
@@ -31,17 +31,12 @@ func CheckTrue(file *os.File) {
 }
 
 func is16Bit(data []byte) bool {
-	// Проверяем, что каждые 2 байта (16 бит) формируют RGB565
 	for i := 0; i < len(data)-2; i += 2 {
-		// Извлекаем 16-битное значение
 		pixel := uint16(data[i]) | uint16(data[i+1])<<8
 
-		// Разбиваем на R (5 бит), G (6 бит), B (5 бит)
 		r := (pixel >> 11) & 0x1F
 		g := (pixel >> 5) & 0x3F
 		b := pixel & 0x1F
-
-		// Проверяем, что значения находятся в допустимых пределах
 		if r > 31 || g > 63 || b > 31 {
 			return false
 		}
@@ -50,7 +45,6 @@ func is16Bit(data []byte) bool {
 }
 
 func is24Bit(data []byte) bool {
-	// Проверяем, что каждые 3 байта соответствуют RGB
 	for i := 0; i < len(data)-3; i += 3 {
 		if data[i] == data[i+3] && data[i+1] == data[i+4] && data[i+2] == data[i+5] {
 			continue
@@ -61,7 +55,6 @@ func is24Bit(data []byte) bool {
 }
 
 func is32Bit(data []byte) bool {
-	// Проверяем, что каждые 4 байта соответствуют RGBA
 	for i := 0; i < len(data)-4; i += 4 {
 		if data[i] == data[i+4] && data[i+1] == data[i+5] && data[i+2] == data[i+6] {
 			continue
