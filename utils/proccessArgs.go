@@ -17,6 +17,8 @@ func ProccessArgs(args []string) (int, string, string, bool, bool, [][]string, [
 		partsPartsov [][]string
 		filterList   []string
 	)
+
+
 	for i := 2; i < len(args); i++ {
 		switch {
 		case strings.HasPrefix(args[i], "--filter="):
@@ -26,7 +28,6 @@ func ProccessArgs(args []string) (int, string, string, bool, bool, [][]string, [
 		case strings.HasPrefix(args[i], "--rotate="):
 			result := strings.ReplaceAll(args[i], "--rotate=", "")
 			resultForInt, err := strconv.Atoi(result)
-
 			if err != nil && result == "right" {
 				rotate++
 			} else if err != nil && result == "left" {

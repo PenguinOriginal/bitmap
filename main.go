@@ -2,8 +2,7 @@ package main
 
 import (
 	"bitmap/commands"
-
-	// . "bitmap/utils"
+	"bitmap/utils"
 	"fmt"
 	"log"
 	"os"
@@ -11,16 +10,9 @@ import (
 )
 
 func main() {
-	// defer HandlePanic()
 	args := os.Args
-	if len(args) < 2 && args[0] == "./bitmap" {
-	}
-	if len(args) < 3 {
-		log.Fatal("Usage: %s command <filename>\n", os.Args[0])
-		os.Exit(1)
-	}
 
-	commands.HandleApply(args)
+	utils.Help(args)
 
 	var filename string
 	for i := 2; i < len(args); i++ {
@@ -29,6 +21,7 @@ func main() {
 			break
 		}
 	}
+
 	if filename == "" {
 		log.Fatal("Error: No .bmp file provided\n")
 	}
