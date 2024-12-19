@@ -1,9 +1,9 @@
 package commands
 
 import (
+	"bitmap/utils"
 	"image"
 	"log"
-	"os"
 	"strconv"
 	"strings"
 
@@ -11,22 +11,8 @@ import (
 	. "bitmap/rwBMP"
 )
 
-var (
-	rotate                int = 0
-	inputFile, outputFile string
-	hasMirrorH            bool
-	hasMirrorV            bool
-	parts                 []string
-	partsPartsov          [][]string
-	filterList            []string
-)
-
-func HandleApply() {
-	args := os.Args
-	// if len(args) < 4 {
-	// 	log.Fatal("Usage: apply <filter> <filename> <output_filename>\n")
-	// }
-	ProccessArgs(args)
+func HandleApply(args []string) {
+	rotate, inputFile, outputFile, hasMirrorH, hasMirrorV, partsPartsov, filterList := utils.ProccessArgs(args)
 
 	ifOutputFileIsEmpty := strings.ReplaceAll(outputFile, ".bmp", "")
 	ifInputFileIsEmpty := strings.ReplaceAll(inputFile, ".bmp", "")
@@ -122,61 +108,4 @@ func applyFilter(img *image.RGBA, flagFilter string) *image.RGBA {
 		log.Fatalf("Invalid filter: %s\n", flagFilter)
 	}
 	return img
-}
-
-func ProccessArgs(args []string) {
-	for i := 2; i < len(args); i++ {
-		switch {
-		case strings.HasPrefix(args[i], "--filter="):
-			result := strings.ReplaceAll(args[i], "--filter=", "")
-			filterList = append(filterList, result)
-
-		case strings.HasPrefix(args[i], "--rotate="):
-			result := strings.ReplaceAll(args[i], "--rotate=", "")
-			resultForInt, err := strconv.Atoi(result)
-
-			if err != nil && result == "right" {
-				rotate++
-			} else if err != nil && result == "left" {
-				rotate--
-			} else if resultForInt == 90 || resultForInt == 180 || resultForInt == 270 || resultForInt == -90 || resultForInt == -180 || resultForInt == -270 {
-				rotate += resultForInt / 90
-			} else {
-				log.Fatalf("Error: Invalid rotate value: %s\n", result)
-			}
-
-		case strings.HasPrefix(args[i], "--crop"):
-			res := strings.ReplaceAll(args[i], "--crop=", "")
-			parts = strings.Split(res, "-")
-
-			partsPartsov = append(partsPartsov, parts)
-
-			if len(parts) != 2 && len(parts) != 4 {
-				log.Fatalf("Error: Invalid crop value: %s\n", res)
-			}
-
-		case strings.HasPrefix(args[i], "--mirror="):
-			res := strings.ReplaceAll(args[i], "--mirror=", "")
-			if res == "horizontal" || res == "hor" || res == "h" || res == "horizontally" {
-				hasMirrorH = true
-			}
-
-			if res == "vertical" || res == "ver" || res == "v" || res == "vertically" {
-				hasMirrorV = true
-			}
-
-		case strings.HasSuffix(args[i], ".bmp"):
-			if inputFile == "" {
-				inputFile = args[i]
-
-				if i+1 < len(args) && strings.HasSuffix(args[i+1], ".bmp") {
-					outputFile = args[i+1]
-				} else {
-					log.Fatal("Error: No output file provided\n")
-				}
-			}
-		default:
-			log.Fatalf("Invalid argument: %s\n", args[i])
-		}
-	}
 }

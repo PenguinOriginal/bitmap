@@ -1,15 +1,14 @@
 package commands
 
 import (
+	"bitmap/logics"
 	"encoding/binary"
 	"fmt"
 	"os"
-
-	. "bitmap/utils"
 )
 
 func Header(filePath string) error {
-	if err := ValidateBMPFile(filePath); err != nil {
+	if err := logics.ValidateBMPFile(filePath); err != nil {
 		return err
 	}
 
