@@ -25,14 +25,22 @@ func main() {
 	if filename == "" {
 		log.Fatal("Error: No .bmp file provided\n")
 	}
+	_, _, pixelSize := commands.Header(filename)
 
+	if pixelSize != 24 {
+		fmt.Fprintln(os.Stderr, "Incorrect pixelsize")
+		os.Exit(1)
+	}
 	command := os.Args[1]
 
 	switch command {
 	case "header":
-		if err := commands.Header(filename); err != nil {
+		if err, headerRes, _ := commands.Header(filename); err != nil {
 			log.Fatal("Error: %v\n", err)
+		} else {
+			fmt.Println(headerRes)
 		}
+
 	case "apply":
 		commands.HandleApply(args)
 		fmt.Println("Work done!")

@@ -7,14 +7,15 @@ import (
 	"os"
 )
 
-func Header(filePath string) error {
+func Header(filePath string) (error, string, uint16) {
 	if err := logics.ValidateBMPFile(filePath); err != nil {
-		return err
+		return err, "", 0
 	}
 
 	file, err := os.Open(filePath)
 	if err != nil {
-		return fmt.Errorf("error opening file: %v", err)
+		fmt.Errorf("error opening file: %v", err)
+		os.Exit(1)
 	}
 	defer file.Close()
 
@@ -37,7 +38,9 @@ func Header(filePath string) error {
 	pixelSizeInBits := binary.LittleEndian.Uint16(headerBuffer[28:30])
 	imageSizeInBytes := binary.LittleEndian.Uint32(headerBuffer[34:38])
 
-	fmt.Printf(`+---------------------------+
+
+
+	headerString := fmt.Sprintf(`+---------------------------+
 |     Bitmap File Header    |
 +---------------------------+
 
@@ -62,5 +65,5 @@ DIB Header:
 		imageSizeInBytes,
 	)
 
-	return nil
+	return nil, headerString, pixelSizeInBits
 }
