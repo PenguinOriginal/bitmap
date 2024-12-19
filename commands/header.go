@@ -1,28 +1,16 @@
 package commands
 
 import (
-	"bitmap/logics"
 	"encoding/binary"
 	"fmt"
 	"os"
 )
 
-func Header(filePath string) (error, string, uint16) {
-	if err := logics.ValidateBMPFile(filePath); err != nil {
-		return err, "", 0
-	}
-
-	file, err := os.Open(filePath)
-	if err != nil {
-		fmt.Errorf("error opening file: %v", err)
-		os.Exit(1)
-	}
-	defer file.Close()
-
+func Header(file *os.File) (error, string, uint16) {
 	headerBuffer := make([]byte, 54)
 
 	// Read first 54 bytes
-	_, err = file.Read(headerBuffer)
+	_, err := file.Read(headerBuffer)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "error reading file")
 		os.Exit(1)
@@ -37,8 +25,6 @@ func Header(filePath string) (error, string, uint16) {
 	heightInPixels := int32(binary.LittleEndian.Uint32(headerBuffer[22:26]))
 	pixelSizeInBits := binary.LittleEndian.Uint16(headerBuffer[28:30])
 	imageSizeInBytes := binary.LittleEndian.Uint32(headerBuffer[34:38])
-
-
 
 	headerString := fmt.Sprintf(`+---------------------------+
 |     Bitmap File Header    |

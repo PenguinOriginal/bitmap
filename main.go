@@ -2,6 +2,7 @@ package main
 
 import (
 	"bitmap/commands"
+	"bitmap/logics"
 	"bitmap/utils"
 	"fmt"
 	"log"
@@ -25,7 +26,18 @@ func main() {
 	if filename == "" {
 		log.Fatal("Error: No .bmp file provided\n")
 	}
-	_, _, pixelSize := commands.Header(filename)
+	if err := logics.ValidateBMPFile(filename); err != nil {
+		log.Fatal(err)
+	}
+
+	file, err := os.Open(filename)
+	if err != nil {
+		fmt.Errorf("error opening file: %v", err)
+		os.Exit(1)
+	}
+	defer file.Close()
+	utils.CheckTrue(file)
+	_, _, pixelSize := commands.Header(file)
 
 	if pixelSize != 24 {
 		fmt.Fprintln(os.Stderr, "Incorrect pixelsize")
@@ -35,7 +47,7 @@ func main() {
 
 	switch command {
 	case "header":
-		if err, headerRes, _ := commands.Header(filename); err != nil {
+		if err, headerRes, _ := commands.Header(file); err != nil {
 			log.Fatal("Error: %v\n", err)
 		} else {
 			fmt.Println(headerRes)
