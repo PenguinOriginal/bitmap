@@ -1,45 +1,46 @@
 package utils
 
 import (
+	"encoding/binary"
 	"fmt"
 	"log"
 	"os"
 )
 
 func CheckTrue(filename string) bool {
-	flag := true
 	file, err := os.Open(filename)
 	if err != nil {
 		fmt.Errorf("error opening file: %v", err)
 		os.Exit(1)
 	}
-
 	defer file.Close()
 
-	const headerSize = 54
-	_, err = file.Seek(headerSize, 0)
+	// Read bit depth from header (offset 28, 2 bytes)
+	var bitDepth uint16
+	_, err = file.Seek(28, 0)
 	if err != nil {
-		log.Fatal("Ошибка пропуска заголовка:", err)
-	}
-	buffer := make([]byte, 1024)
-	_, err = file.Read(buffer)
-	if err != nil {
-		log.Fatal("Ошибка чтения данных:", err)
+		log.Fatal("Error seeking to bit depth:", err)
 	}
 
-	if is16Bit(buffer) {
-		fmt.Println("Файл 16-битный BMP")
-		flag = false
-	} else if is24Bit(buffer) {
-		fmt.Println("Файл 24-битный BMP")
-		flag = true
-	} else if is32Bit(buffer) {
-		fmt.Println("Файл 32-битный BMP")
-		flag = false
-	} else {
-		fmt.Println("Не удалось определить битность")
+	err = binary.Read(file, binary.LittleEndian, &bitDepth)
+	if err != nil {
+		log.Fatal("Error reading bit depth:", err)
 	}
-	return flag
+
+	switch bitDepth {
+	case 16:
+		fmt.Println("File is 16-bit BMP")
+		return false
+	case 24:
+		fmt.Println("File is 24-bit BMP")
+		return true
+	case 32:
+		fmt.Println("File is 32-bit BMP")
+		return false
+	default:
+		fmt.Printf("Unexpected bit depth: %d\n", bitDepth)
+		return false
+	}
 }
 
 func is16Bit(data []byte) bool {
