@@ -1,7 +1,6 @@
-package rwBMP
+package rwvBMP
 
 import (
-	"bitmap/logics"
 	"encoding/binary"
 	"fmt"
 	"image"
@@ -10,7 +9,7 @@ import (
 )
 
 func ReadBMP(filename string) (image.Image, error) {
-	err := logics.ValidateBMPFile(filename)
+	err := ValidateBMPFile(filename)
 	if err != nil {
 		return nil, err
 	}

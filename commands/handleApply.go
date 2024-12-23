@@ -1,14 +1,15 @@
 package commands
 
 import (
-	"bitmap/utils"
 	"image"
 	"log"
 	"strconv"
 	"strings"
 
+	"bitmap/utils"
+
 	. "bitmap/filters"
-	. "bitmap/rwBMP"
+	. "bitmap/rwvBMP"
 )
 
 func HandleApply(args []string) {

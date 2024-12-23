@@ -7,7 +7,7 @@ import (
 )
 
 func ApplyPixelateFilter(img *image.RGBA) *image.RGBA {
-	blockSize := 40 // если равно 1 - это один пиксель, а 10 +/- это большой размер блока состоящий из пикселей. 10 default value
+	blockSize := 20 // если равно 1 - это один пиксель, а 10 +/- это большой размер блока состоящий из пикселей. 10 default value
 	bounds := img.Bounds()
 
 	if blockSize < 1 {

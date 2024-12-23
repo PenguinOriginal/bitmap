@@ -1,13 +1,14 @@
 package main
 
 import (
-	"bitmap/commands"
-	"bitmap/logics"
-	"bitmap/utils"
 	"fmt"
 	"log"
 	"os"
 	"strings"
+
+	"bitmap/commands"
+	. "bitmap/rwvBMP"
+	"bitmap/utils"
 )
 
 func main() {
@@ -26,7 +27,7 @@ func main() {
 	if filename == "" {
 		log.Fatal("Error: No .bmp file provided\n")
 	}
-	if err := logics.ValidateBMPFile(filename); err != nil {
+	if err := ValidateBMPFile(filename); err != nil {
 		log.Fatal(err)
 	}
 
