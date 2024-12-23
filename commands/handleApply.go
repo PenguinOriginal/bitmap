@@ -13,7 +13,7 @@ import (
 
 func HandleApply(args []string) {
 	rotate, inputFile, outputFile, hasMirrorH, hasMirrorV, partsPartsov, filterList := utils.ProccessArgs(args)
-	
+
 	ifOutputFileIsEmpty := strings.ReplaceAll(outputFile, ".bmp", "")
 	ifInputFileIsEmpty := strings.ReplaceAll(inputFile, ".bmp", "")
 

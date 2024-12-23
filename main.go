@@ -32,7 +32,7 @@ func main() {
 
 	_, _, pixelSize := commands.Header(filename)
 	is24 := utils.CheckTrue(filename)
-	fmt.Println(is24)
+
 	if pixelSize != 24 || !is24 {
 		fmt.Fprintln(os.Stderr, "Incorrect pixelsize")
 		os.Exit(1)

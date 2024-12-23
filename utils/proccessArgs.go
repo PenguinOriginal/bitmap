@@ -18,7 +18,6 @@ func ProccessArgs(args []string) (int, string, string, bool, bool, [][]string, [
 		filterList   []string
 	)
 
-
 	for i := 2; i < len(args); i++ {
 		switch {
 		case strings.HasPrefix(args[i], "--filter="):
