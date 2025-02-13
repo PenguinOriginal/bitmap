@@ -1,5 +1,4 @@
 
-
 default test - case:
 
 ./bitmap
@@ -32,6 +31,10 @@ not default test - case:
 
 ./bitmap apply --filter=pixelate sample.bmp .bmp
 
+./bitmap apply header --filter=pixelate --filter=green --rotate=right --mirror=vertical sample.bmp applyANDheader.bmp
 
+./bitmap appply --filter=pixelate --filter=green --rotate=right --mirror=vertical sample.bmp extra_commands.bmp --filter=red --filter=green
+
+./bitmap apply --filter=pixelate sample.bmp --filter=red --filter=green not_correct_arguments.bmp
 
 
