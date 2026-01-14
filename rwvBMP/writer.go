@@ -1,4 +1,4 @@
-package rwBMP
+package rwvBMP
 
 import (
 	"encoding/binary"

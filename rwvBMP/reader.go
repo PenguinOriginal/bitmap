@@ -1,7 +1,6 @@
-package rwBMP
+package rwvBMP
 
 import (
-	. "bitmap/utils"
 	"encoding/binary"
 	"fmt"
 	"image"
@@ -43,7 +42,7 @@ func ReadBMP(filename string) (image.Image, error) {
 	pixelData := make([]byte, rowSize*height)
 	_, err = file.Read(pixelData)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, ("failed to read pixel data: %w"), err)
+		fmt.Fprintln(os.Stderr, ("failed to read pixel data: incorrect inputFile"))
 		os.Exit(1)
 	}
 

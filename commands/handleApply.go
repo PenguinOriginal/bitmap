@@ -1,79 +1,96 @@
 package commands
 
 import (
-	. "bitmap/filters"
-	. "bitmap/rwBMP"
-	"fmt"
 	"image"
-	"os"
+	"log"
+	"strconv"
 	"strings"
+
+	"bitmap/utils"
+
+	. "bitmap/filters"
+	. "bitmap/rwvBMP"
 )
 
-func HandleApply() {
-	if len(os.Args) < 4 {
-		fmt.Fprintf(os.Stderr, "Usage: apply <filter> <filename> <output_filename>\n")
-		os.Exit(1)
-	}
+func HandleApply(args []string) {
+	rotate, inputFile, outputFile, hasMirrorH, hasMirrorV, partsPartsov, filterList := utils.ProccessArgs(args)
 
-	args := os.Args
-	var filterList []string
-	var inputFile, outputFile string
+	ifOutputFileIsEmpty := strings.ReplaceAll(outputFile, ".bmp", "")
+	ifInputFileIsEmpty := strings.ReplaceAll(inputFile, ".bmp", "")
 
-	for i := 2; i < len(args); i++ {
-		if strings.HasPrefix(args[i], "--filter=") {
-			result := strings.ReplaceAll(args[i], "--filter=", "")
-			filterList = append(filterList, result)
-		}
-		if strings.HasPrefix(args[i], "--rotate=") {
-			result := strings.ReplaceAll(args[i], "--rotate=", "")
-			filterList = append(filterList, result)
-		}
-
-		if strings.HasSuffix(args[i], ".bmp") {
-			inputFile = args[i]
-			if i+1 < len(args) {
-				outputFile = args[i+1]
-			} else {
-				fmt.Fprintf(os.Stderr, "Error: No output file provided\n")
-				os.Exit(1)
-			}
-			break
-		}
+	if ifInputFileIsEmpty == "" || ifOutputFileIsEmpty == "" {
+		log.Fatal("Error: No .bmp file provided or incorrect name\n")
 	}
 
 	img, err := ReadBMP(inputFile)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error reading file: %v\n", err)
-		os.Exit(1)
+		log.Fatal("Error reading file: %v\n", err)
 	}
 
-	if inputFile == "" || outputFile == "" {
-		fmt.Fprintf(os.Stderr, "Error: No .bmp file provided\n")
-		os.Exit(1)
+	img1, ok := img.(*image.RGBA)
+	if !ok {
+		log.Fatal("Error: image is not in RGBA format")
 	}
 
-	for i := range filterList {
-		img1, ok := img.(*image.RGBA)
-		if !ok {
-			fmt.Fprintln(os.Stderr, "Error: image is not in RGBA format")
-			os.Exit(1)
-		}
+	for _, parts := range partsPartsov {
+		x, y, width, height := parseCropValue(parts, img1)
+		img1 = ApplyCropFilter(x, y, width, height, img1)
+	}
 
-		img1 = applyFilter(img1, filterList[i])
-		if img1 == nil {
-			fmt.Fprintf(os.Stderr, "Error applying filter: %s\n", filterList[i])
-			os.Exit(1)
-		}
+	if hasMirrorH {
+		img1 = ApplyMirrorH(img1)
+	}
 
-		if err := WriteBMP(outputFile, img1); err != nil {
-			fmt.Fprintf(os.Stderr, "Error writing file: %v\n", err)
-			os.Exit(1)
+	if hasMirrorV {
+		img1 = ApplyMirrorV(img1)
+	}
+
+	if rotate < 0 {
+		counter := -rotate
+		for i := 0; i < counter; i++ {
+			img1 = ApplyRotate(img1, rotate)
 		}
+	}
+	if rotate > 0 {
+		for i := 0; i < rotate; i++ {
+			img1 = ApplyRotate(img1, rotate)
+		}
+	}
+
+	for _, filter := range filterList {
+		img1 = applyFilter(img1, filter)
+	}
+
+	if err := WriteBMP(outputFile, img1); err != nil {
+		log.Fatalf("Error writing file: %v\n", err)
 	}
 }
 
-func applyFilter(img *image.RGBA, flagFiltr string) *image.RGBA {
-	switch flagFiltr {
+func parseCropValue(parts []string, img *image.RGBA) (int, int, int, int) {
+	var x, y, width, height int
+	if len(parts) == 2 {
+		x, _ = strconv.Atoi(parts[0])
+		y, _ = strconv.Atoi(parts[1])
+		width = img.Bounds().Dx() - x
+		height = img.Bounds().Dy() - y
+		if width < 0 || height < 0 {
+			log.Fatalf("Error: Invalid crop value: %s\n", parts[0])
+		}
+	} else if len(parts) == 4 {
+		x, _ = strconv.Atoi(parts[0])
+		y, _ = strconv.Atoi(parts[1])
+		width, _ = strconv.Atoi(parts[2])
+		height, _ = strconv.Atoi(parts[3])
+		if x+width > img.Bounds().Dx() || y+height > img.Bounds().Dy() || width < 0 || height < 0 {
+			log.Fatalf("Error: Invalid crop value: %s\n", parts[0])
+		}
+	}
+
+	return x, y, width, height
+}
+
+func applyFilter(img *image.RGBA, flagFilter string) *image.RGBA {
+	switch flagFilter {
 	case "blue":
 		ApplyBlueFilter(img)
 	case "grayscale":
@@ -88,11 +105,8 @@ func applyFilter(img *image.RGBA, flagFiltr string) *image.RGBA {
 		ApplyPixelateFilter(img)
 	case "blur":
 		ApplyBlurFilter(img)
-	case "right":
-		ApplyRotateFilter(img)
 	default:
-		fmt.Fprintf(os.Stderr, "Invalid filter: %s\n", flagFiltr)
-		os.Exit(1)
+		log.Fatalf("Invalid filter: %s\n", flagFilter)
 	}
 	return img
 }

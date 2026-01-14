@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"image"
 
-	. "bitmap/rwBMP" // Замените на реальный путь к пакету rwBMP
+	. "bitmap/rwvBMP" // Замените на реальный путь к пакету rwBMP
 )
 
 // RotateBMP90Degrees поворачивает BMP изображение на 90 градусов по часовой стрелке

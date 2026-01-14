@@ -14,10 +14,10 @@ func ApplyBlueFilter(img *image.RGBA) *image.RGBA {
 			c := img.At(x, y)
 			_, _, b, a := c.RGBA()
 			img.Set(x, y, color.RGBA{
-				R: 0,         
-				G: 0,             
-				B: uint8(b >> 8), 
-				A: uint8(a >> 8), 
+				R: 0,
+				G: 0,
+				B: uint8(b >> 8),
+				A: uint8(a >> 8),
 			})
 		}
 	}

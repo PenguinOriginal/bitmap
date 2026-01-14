@@ -1,4 +1,4 @@
-package logics
+package rwvBMP
 
 import (
 	"fmt"

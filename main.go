@@ -1,22 +1,21 @@
 package main
 
 import (
-	. "bitmap/commands"
-	. "bitmap/utils"
 	"fmt"
+	"log"
 	"os"
 	"strings"
+
+	"bitmap/commands"
+	. "bitmap/rwvBMP"
+	"bitmap/utils"
 )
 
 func main() {
-	defer HandlePanic()
-
-	if len(os.Args) < 3 {
-		fmt.Fprintf(os.Stderr, "Usage: %s command <filename>\n", os.Args[0])
-		os.Exit(1)
-	}
-
 	args := os.Args
+
+	utils.Help(args)
+
 	var filename string
 	for i := 2; i < len(args); i++ {
 		if strings.HasSuffix(args[i], ".bmp") {
@@ -26,22 +25,33 @@ func main() {
 	}
 
 	if filename == "" {
-		fmt.Fprintf(os.Stderr, "Error: No .bmp file provided\n")
-		os.Exit(1)
+		log.Fatal("Error: No .bmp file provided\n")
+	}
+	if err := ValidateBMPFile(filename); err != nil {
+		log.Fatal(err)
 	}
 
+	_, _, pixelSize := commands.Header(filename)
+	is24 := utils.CheckTrue(filename)
+
+	if pixelSize != 24 || !is24 {
+		fmt.Fprintln(os.Stderr, "Incorrect pixelsize")
+		os.Exit(1)
+	}
 	command := os.Args[1]
 
 	switch command {
 	case "header":
-		if err := Header(filename); err != nil {
-			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-			os.Exit(1)
+		if err, headerRes, _ := commands.Header(filename); err != nil {
+			log.Fatal("Error: %v\n", err)
+		} else {
+			fmt.Println(headerRes)
 		}
+
 	case "apply":
-		HandleApply()
+		commands.HandleApply(args)
+		fmt.Println("Work done!")
 	default:
-		fmt.Fprintf(os.Stderr, "Invalid command: %s\n", command)
-		os.Exit(1)
+		log.Fatal("Invalid command:%s\n", command)
 	}
 }

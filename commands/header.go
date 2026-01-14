@@ -1,21 +1,19 @@
 package commands
 
 import (
-	. "bitmap/utils"
 	"encoding/binary"
 	"fmt"
+	"log"
 	"os"
 )
 
-func Header(filePath string) error {
-	if err := ValidateBMPFile(filePath); err != nil {
-		return err
-	}
-
-	file, err := os.Open(filePath)
+func Header(filename string) (error, string, uint16) {
+	file, err := os.Open(filename)
 	if err != nil {
-		return fmt.Errorf("error opening file: %v", err)
+		fmt.Errorf("error opening file: %v", err)
+		os.Exit(1)
 	}
+	// utils.CheckTrue(file)
 	defer file.Close()
 
 	headerBuffer := make([]byte, 54)
@@ -30,26 +28,48 @@ func Header(filePath string) error {
 	fileType := string(headerBuffer[0:2])
 	fileSizeInBytes := binary.LittleEndian.Uint32(headerBuffer[2:6])
 	headerSize := uint32(14)
-
 	dibHeaderSize := binary.LittleEndian.Uint32(headerBuffer[14:18])
 	widthInPixels := int32(binary.LittleEndian.Uint32(headerBuffer[18:22]))
 	heightInPixels := int32(binary.LittleEndian.Uint32(headerBuffer[22:26]))
 	pixelSizeInBits := binary.LittleEndian.Uint16(headerBuffer[28:30])
 	imageSizeInBytes := binary.LittleEndian.Uint32(headerBuffer[34:38])
 
-	fmt.Println("+---------------------------+")
-	fmt.Println("|     Bitmap File Header    |")
-	fmt.Println("+---------------------------+\n")
-	fmt.Println("BMP Header:")
-	fmt.Printf("- FileType %s\n", fileType)
-	fmt.Printf("- FileSizeInBytes %d\n", fileSizeInBytes)
-	fmt.Printf("- HeaderSize %d\n", headerSize)
-	fmt.Println("DIB Header:")
-	fmt.Printf("- DibHeaderSize %d\n", dibHeaderSize)
-	fmt.Printf("- WidthInPixels %d\n", widthInPixels)
-	fmt.Printf("- HeightInPixels %d\n", heightInPixels)
-	fmt.Printf("- PixelSizeInBits %d\n", pixelSizeInBits)
-	fmt.Printf("- ImageSizeInBytes %d\n", imageSizeInBytes)
+	fileInfo, err := file.Stat()
+	if err != nil {
+		return fmt.Errorf("не удалось получить информацию о файле: %v", err), "", 0
+	}
+	actualFileSize := uint32(fileInfo.Size())
 
-	return nil
+	if fileSizeInBytes != actualFileSize {
+		log.Fatal("фактический размер файла (%d байт) не соответствует заявленному в заголовке (%d байт)",
+			actualFileSize, fileSizeInBytes)
+	}
+
+	// Формируем строку для вывода информации
+	headerString := fmt.Sprintf(`+---------------------------+
+|     Bitmap File Header    |
++---------------------------+
+
+BMP Header:
+- FileType: %s
+- FileSizeInBytes: %d
+- HeaderSize: %d
+DIB Header:
+- DibHeaderSize: %d
+- WidthInPixels: %d
+- HeightInPixels: %d
+- PixelSizeInBits: %d
+- ImageSizeInBytes: %d
+`,
+		fileType,
+		fileSizeInBytes,
+		headerSize,
+		dibHeaderSize,
+		widthInPixels,
+		heightInPixels,
+		pixelSizeInBits,
+		imageSizeInBytes,
+	)
+
+	return nil, headerString, pixelSizeInBits
 }
